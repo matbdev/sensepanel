@@ -1,0 +1,25 @@
+# Build and staging artifacts
+build/
+dist/
+staging/
+*.user
+*.autosave
+
+# CMake / Ninja / CTest
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+Testing/
+
+# Temporary / test outputs
+*.log
+*.tmp
+screenshots/
+
+# IDE / Editor
+.vscode/
+.idea/
+.cache/
+*.swp
+*~

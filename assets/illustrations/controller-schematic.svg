@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="260" viewBox="0 0 420 260" fill="none">
+  <!-- Original geometric controller silhouette (no proprietary trademarks or glyphs) -->
+  <path d="M126 56 L294 56 C322 56 344 74 354 102 L378 184 C384 206 372 226 352 228 C334 230 320 218 310 200 L292 168 C286 158 276 154 264 154 L156 154 C144 154 134 158 128 168 L110 200 C100 218 86 230 68 228 C48 226 36 206 42 184 L66 102 C76 74 98 56 126 56 Z" fill="#242932" stroke="#3A4350" stroke-width="2.5"/>
+  <!-- Touchpad region -->
+  <path d="M152 62 L268 62 L262 122 C261 128 256 132 250 132 L170 132 C164 132 159 128 158 122 Z" fill="#1C2027" stroke="#72ABFF" stroke-width="2"/>
+  <!-- Left & right thumbstick wells -->
+  <circle cx="152" cy="148" r="22" fill="#171A20" stroke="#3A4350" stroke-width="2"/>
+  <circle cx="268" cy="148" r="22" fill="#171A20" stroke="#3A4350" stroke-width="2"/>
+  <!-- D-pad geometric cross -->
+  <rect x="94" y="88" width="12" height="36" rx="3" fill="#1C2027" stroke="#3A4350" stroke-width="1.5"/>
+  <rect x="82" y="100" width="36" height="12" rx="3" fill="#1C2027" stroke="#3A4350" stroke-width="1.5"/>
+  <!-- Right action button cluster (generic dots, no trademarked shapes) -->
+  <circle cx="320" cy="88" r="7.5" fill="#1C2027" stroke="#3A4350" stroke-width="1.5"/>
+  <circle cx="338" cy="106" r="7.5" fill="#1C2027" stroke="#3A4350" stroke-width="1.5"/>
+  <circle cx="320" cy="124" r="7.5" fill="#1C2027" stroke="#3A4350" stroke-width="1.5"/>
+  <circle cx="302" cy="106" r="7.5" fill="#1C2027" stroke="#3A4350" stroke-width="1.5"/>
+  <!-- Shoulder/trigger caps -->
+  <rect x="96" y="42" width="50" height="12" rx="6" fill="#2C323C" stroke="#3A4350" stroke-width="1.5"/>
+  <rect x="274" y="42" width="50" height="12" rx="6" fill="#2C323C" stroke="#3A4350" stroke-width="1.5"/>
+</svg>
