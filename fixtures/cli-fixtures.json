@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "synthetic": true,
+  "cases": [
+    {
+      "id": "list-multiple",
+      "argv": [
+        "-l"
+      ],
+      "stdout": "Devices:\n 00:11:22:33:44:55 (Bluetooth)\n 66:77:88:99:AA:BB (USB)\n",
+      "stderr": "",
+      "exitCode": 0,
+      "expected": "two devices"
+    },
+    {
+      "id": "list-duplicate",
+      "argv": [
+        "-l"
+      ],
+      "stdout": "Devices:\n 00:11:22:33:44:55 (Bluetooth)\n 00:11:22:33:44:55 (USB)\n",
+      "stderr": "",
+      "exitCode": 0,
+      "expected": "ambiguous writes blocked"
+    },
+    {
+      "id": "list-unknown",
+      "argv": [
+        "-l"
+      ],
+      "stdout": "Devices:\n ??? (USB)\n",
+      "stderr": "",
+      "exitCode": 0,
+      "expected": "display only; no target"
+    },
+    {
+      "id": "list-none",
+      "argv": [
+        "-l"
+      ],
+      "stdout": "",
+      "stderr": "No devices found\n",
+      "exitCode": 1,
+      "expected": "NoDevice"
+    },
+    {
+      "id": "list-invalid",
+      "argv": [
+        "-l"
+      ],
+      "stdout": "garbage\n",
+      "stderr": "",
+      "exitCode": 0,
+      "expected": "ParseError"
+    },
+    {
+      "id": "battery-discharging",
+      "argv": [
+        "-d",
+        "00:11:22:33:44:55",
+        "battery"
+      ],
+      "stdout": "85 discharging\n",
+      "stderr": "",
+      "exitCode": 0,
+      "expected": {
+        "percent": 85,
+        "status": "discharging"
+      }
+    },
+    {
+      "id": "battery-charging",
+      "argv": [
+        "-d",
+        "00:11:22:33:44:55",
+        "battery"
+      ],
+      "stdout": "95 charging\n",
+      "stderr": "",
+      "exitCode": 0,
+      "expected": {
+        "percent": 95,
+        "status": "charging"
+      }
+    },
+    {
+      "id": "battery-full",
+      "argv": [
+        "-d",
+        "00:11:22:33:44:55",
+        "battery"
+      ],
+      "stdout": "100 full\n",
+      "stderr": "",
+      "exitCode": 0,
+      "expected": {
+        "percent": 100,
+        "status": "full"
+      }
+    },
+    {
+      "id": "battery-not-charging",
+      "argv": [
+        "-d",
+        "00:11:22:33:44:55",
+        "battery"
+      ],
+      "stdout": "0 not-charging\n",
+      "stderr": "",
+      "exitCode": 0,
+      "expected": {
+        "percent": null,
+        "status": "not-charging"
+      }
+    },
+    {
+      "id": "battery-unknown",
+      "argv": [
+        "-d",
+        "00:11:22:33:44:55",
+        "battery"
+      ],
+      "stdout": "0 unknown\n",
+      "stderr": "",
+      "exitCode": 0,
+      "expected": {
+        "percent": null,
+        "status": "unknown"
+      }
+    },
+    {
+      "id": "battery-crlf",
+      "argv": [
+        "-d",
+        "00:11:22:33:44:55",
+        "battery"
+      ],
+      "stdout": "  45 charging\r\n",
+      "stderr": "",
+      "exitCode": 0,
+      "expected": {
+        "percent": 45,
+        "status": "charging"
+      }
+    },
+    {
+      "id": "battery-invalid",
+      "argv": [
+        "-d",
+        "00:11:22:33:44:55",
+        "battery"
+      ],
+      "stdout": "255 full\n",
+      "stderr": "",
+      "exitCode": 0,
+      "expected": "ParseError"
+    },
+    {
+      "id": "battery-timeout",
+      "argv": [
+        "-d",
+        "00:11:22:33:44:55",
+        "battery"
+      ],
+      "stdout": "",
+      "stderr": "Timeout waiting for report\n",
+      "exitCode": 2,
+      "expected": "Timeout or HardwareError"
+    },
+    {
+      "id": "info-good",
+      "argv": [
+        "-d",
+        "00:11:22:33:44:55",
+        "info"
+      ],
+      "stdout": "Hardware: 1234\nBuild date: Jan 01 2026 12:00:00\nFirmware: 123456 (type 1)\nFw version: 1 2 3\nSw series: 1\nUpdate version: 0307\n",
+      "stderr": "",
+      "exitCode": 0,
+      "expected": "parsed fields"
+    },
+    {
+      "id": "info-zero-error",
+      "argv": [
+        "-d",
+        "00:11:22:33:44:55",
+        "info"
+      ],
+      "stdout": "",
+      "stderr": "Invalid feature report\n",
+      "exitCode": 0,
+      "expected": "HardwareError"
+    },
+    {
+      "id": "write-good",
+      "argv": [
+        "-d",
+        "00:11:22:33:44:55",
+        "lightbar",
+        "0",
+        "112",
+        "255",
+        "160"
+      ],
+      "stdout": "",
+      "stderr": "",
+      "exitCode": 0,
+      "expected": "SentUnverified"
+    },
+    {
+      "id": "write-zero-error",
+      "argv": [
+        "-d",
+        "00:11:22:33:44:55",
+        "lightbar",
+        "0",
+        "112",
+        "255",
+        "160"
+      ],
+      "stdout": "",
+      "stderr": "Error: write failed\n",
+      "exitCode": 0,
+      "expected": "HardwareError"
+    },
+    {
+      "id": "permission",
+      "argv": [
+        "-d",
+        "00:11:22:33:44:55",
+        "battery"
+      ],
+      "stdout": "",
+      "stderr": "Failed to open device: Permission denied\n",
+      "exitCode": 1,
+      "expected": "PermissionDenied"
+    },
+    {
+      "id": "version",
+      "argv": [
+        "-v"
+      ],
+      "stdout": "0.7.0\n",
+      "stderr": "",
+      "exitCode": 0,
+      "expected": "0.7.0"
+    }
+  ]
+}

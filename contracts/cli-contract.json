@@ -1,0 +1,772 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "project": "nowrep/dualsensectl",
+    "version": "0.7.0",
+    "mainCBlob": "9c92b4b689c620d156c509c41cfbfa5f1ad38a29"
+  },
+  "devicePrefix": [
+    "-d",
+    "{serial}"
+  ],
+  "notes": [
+    "All device-specific requests require validated serial before command; duplicate serial across transports blocks writes.",
+    "Placeholders denote separate argv tokens; arrays expand to separate tokens.",
+    "Validate before byte conversion. Excluded entries are documentation only.",
+    "No shell. Numeric raw mode expert only. No automatic writes."
+  ],
+  "commands": [
+    {
+      "id": "help",
+      "tokens": [
+        "--help"
+      ],
+      "params": [],
+      "deviceTarget": false,
+      "policy": "allowed",
+      "aliases": [
+        "-h"
+      ],
+      "readOnly": true
+    },
+    {
+      "id": "version",
+      "tokens": [
+        "--version"
+      ],
+      "params": [],
+      "deviceTarget": false,
+      "policy": "allowed",
+      "aliases": [
+        "-v"
+      ],
+      "readOnly": true
+    },
+    {
+      "id": "list",
+      "tokens": [
+        "-l"
+      ],
+      "params": [],
+      "deviceTarget": false,
+      "policy": "allowed",
+      "readOnly": true
+    },
+    {
+      "id": "battery",
+      "tokens": [
+        "battery"
+      ],
+      "params": [],
+      "deviceTarget": true,
+      "policy": "allowed",
+      "readOnly": true
+    },
+    {
+      "id": "info",
+      "tokens": [
+        "info"
+      ],
+      "params": [],
+      "deviceTarget": true,
+      "policy": "allowed",
+      "readOnly": true
+    },
+    {
+      "id": "powerOff",
+      "tokens": [
+        "power-off"
+      ],
+      "params": [],
+      "deviceTarget": true,
+      "policy": "allowed",
+      "transport": [
+        "Bluetooth"
+      ],
+      "confirmation": true
+    },
+    {
+      "id": "lightbar.state",
+      "tokens": [
+        "lightbar",
+        "{state}"
+      ],
+      "params": [
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "on",
+            "off"
+          ]
+        }
+      ],
+      "deviceTarget": true,
+      "policy": "allowed"
+    },
+    {
+      "id": "lightbar.rgb",
+      "tokens": [
+        "lightbar",
+        "{red}",
+        "{green}",
+        "{blue}",
+        "{brightness?}"
+      ],
+      "params": [
+        {
+          "name": "red",
+          "type": "integer",
+          "min": 0,
+          "max": 255
+        },
+        {
+          "name": "green",
+          "type": "integer",
+          "min": 0,
+          "max": 255
+        },
+        {
+          "name": "blue",
+          "type": "integer",
+          "min": 0,
+          "max": 255
+        },
+        {
+          "name": "brightness",
+          "type": "integer",
+          "min": 0,
+          "max": 255,
+          "optional": true,
+          "default": 255
+        }
+      ],
+      "deviceTarget": true,
+      "policy": "allowed"
+    },
+    {
+      "id": "ledBrightness",
+      "tokens": [
+        "led-brightness",
+        "{level}"
+      ],
+      "params": [
+        {
+          "name": "level",
+          "type": "integer",
+          "min": 0,
+          "max": 2
+        }
+      ],
+      "deviceTarget": true,
+      "policy": "allowed"
+    },
+    {
+      "id": "playerLeds",
+      "tokens": [
+        "player-leds",
+        "{pattern}",
+        "{instant?}"
+      ],
+      "params": [
+        {
+          "name": "pattern",
+          "type": "integer",
+          "min": 0,
+          "max": 7
+        },
+        {
+          "name": "instant",
+          "type": "enum",
+          "values": [
+            "instant"
+          ],
+          "optional": true
+        }
+      ],
+      "deviceTarget": true,
+      "policy": "allowed"
+    },
+    {
+      "id": "microphone",
+      "tokens": [
+        "microphone",
+        "{state}"
+      ],
+      "params": [
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "on",
+            "off"
+          ]
+        }
+      ],
+      "deviceTarget": true,
+      "policy": "allowed"
+    },
+    {
+      "id": "microphoneLed",
+      "tokens": [
+        "microphone-led",
+        "{state}"
+      ],
+      "params": [
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "on",
+            "off",
+            "pulse"
+          ]
+        }
+      ],
+      "deviceTarget": true,
+      "policy": "allowed"
+    },
+    {
+      "id": "microphoneMode",
+      "tokens": [
+        "microphone-mode",
+        "{mode}"
+      ],
+      "params": [
+        {
+          "name": "mode",
+          "type": "enum",
+          "values": [
+            "chat",
+            "asr",
+            "both"
+          ]
+        }
+      ],
+      "deviceTarget": true,
+      "policy": "allowed"
+    },
+    {
+      "id": "microphoneVolume",
+      "tokens": [
+        "microphone-volume",
+        "{volume}"
+      ],
+      "params": [
+        {
+          "name": "volume",
+          "type": "integer",
+          "min": 0,
+          "max": 255
+        }
+      ],
+      "deviceTarget": true,
+      "policy": "allowed"
+    },
+    {
+      "id": "speaker",
+      "tokens": [
+        "speaker",
+        "{route}"
+      ],
+      "params": [
+        {
+          "name": "route",
+          "type": "enum",
+          "values": [
+            "internal",
+            "headphone",
+            "monoheadphone",
+            "both"
+          ]
+        }
+      ],
+      "deviceTarget": true,
+      "policy": "allowed",
+      "note": "monoheadphone requires verified support"
+    },
+    {
+      "id": "volume",
+      "tokens": [
+        "volume",
+        "{volume}"
+      ],
+      "params": [
+        {
+          "name": "volume",
+          "type": "integer",
+          "min": 0,
+          "max": 255
+        }
+      ],
+      "deviceTarget": true,
+      "policy": "allowed"
+    },
+    {
+      "id": "attenuation",
+      "tokens": [
+        "attenuation",
+        "{rumble}",
+        "{trigger}"
+      ],
+      "params": [
+        {
+          "name": "rumble",
+          "type": "integer",
+          "min": 0,
+          "max": 7
+        },
+        {
+          "name": "trigger",
+          "type": "integer",
+          "min": 0,
+          "max": 7
+        }
+      ],
+      "deviceTarget": true,
+      "policy": "allowed"
+    },
+    {
+      "id": "trigger.off",
+      "tokens": [
+        "trigger",
+        "{target}",
+        "off"
+      ],
+      "params": [
+        {
+          "name": "target",
+          "type": "enum",
+          "values": [
+            "left",
+            "right",
+            "both"
+          ]
+        }
+      ],
+      "deviceTarget": true,
+      "policy": "allowed"
+    },
+    {
+      "id": "trigger.feedback",
+      "tokens": [
+        "trigger",
+        "{target}",
+        "feedback",
+        "{position}",
+        "{strength}"
+      ],
+      "params": [
+        {
+          "name": "target",
+          "type": "enum",
+          "values": [
+            "left",
+            "right",
+            "both"
+          ]
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "min": 0,
+          "max": 9
+        },
+        {
+          "name": "strength",
+          "type": "integer",
+          "min": 1,
+          "max": 8
+        }
+      ],
+      "deviceTarget": true,
+      "policy": "allowed"
+    },
+    {
+      "id": "trigger.weapon",
+      "tokens": [
+        "trigger",
+        "{target}",
+        "weapon",
+        "{start}",
+        "{stop}",
+        "{strength}"
+      ],
+      "params": [
+        {
+          "name": "target",
+          "type": "enum",
+          "values": [
+            "left",
+            "right",
+            "both"
+          ]
+        },
+        {
+          "name": "start",
+          "type": "integer",
+          "min": 2,
+          "max": 7
+        },
+        {
+          "name": "stop",
+          "type": "integer",
+          "min": 3,
+          "max": 8,
+          "greaterThan": "start"
+        },
+        {
+          "name": "strength",
+          "type": "integer",
+          "min": 1,
+          "max": 8
+        }
+      ],
+      "deviceTarget": true,
+      "policy": "allowed"
+    },
+    {
+      "id": "trigger.bow",
+      "tokens": [
+        "trigger",
+        "{target}",
+        "bow",
+        "{start}",
+        "{stop}",
+        "{strength}",
+        "{snap}"
+      ],
+      "params": [
+        {
+          "name": "target",
+          "type": "enum",
+          "values": [
+            "left",
+            "right",
+            "both"
+          ]
+        },
+        {
+          "name": "start",
+          "type": "integer",
+          "min": 1,
+          "max": 7
+        },
+        {
+          "name": "stop",
+          "type": "integer",
+          "min": 2,
+          "max": 8,
+          "greaterThan": "start"
+        },
+        {
+          "name": "strength",
+          "type": "integer",
+          "min": 1,
+          "max": 8
+        },
+        {
+          "name": "snap",
+          "type": "integer",
+          "min": 1,
+          "max": 8
+        }
+      ],
+      "deviceTarget": true,
+      "policy": "allowed"
+    },
+    {
+      "id": "trigger.galloping",
+      "tokens": [
+        "trigger",
+        "{target}",
+        "galloping",
+        "{start}",
+        "{stop}",
+        "{first}",
+        "{second}",
+        "{frequency}"
+      ],
+      "params": [
+        {
+          "name": "target",
+          "type": "enum",
+          "values": [
+            "left",
+            "right",
+            "both"
+          ]
+        },
+        {
+          "name": "start",
+          "type": "integer",
+          "min": 0,
+          "max": 8
+        },
+        {
+          "name": "stop",
+          "type": "integer",
+          "min": 1,
+          "max": 9,
+          "greaterThan": "start"
+        },
+        {
+          "name": "first",
+          "type": "integer",
+          "min": 0,
+          "max": 6
+        },
+        {
+          "name": "second",
+          "type": "integer",
+          "min": 1,
+          "max": 7,
+          "greaterThan": "first"
+        },
+        {
+          "name": "frequency",
+          "type": "integer",
+          "min": 1,
+          "max": 255
+        }
+      ],
+      "deviceTarget": true,
+      "policy": "allowed",
+      "note": "frequency <=8 recommended"
+    },
+    {
+      "id": "trigger.machine",
+      "tokens": [
+        "trigger",
+        "{target}",
+        "machine",
+        "{start}",
+        "{stop}",
+        "{a}",
+        "{b}",
+        "{frequency}",
+        "{period}"
+      ],
+      "params": [
+        {
+          "name": "target",
+          "type": "enum",
+          "values": [
+            "left",
+            "right",
+            "both"
+          ]
+        },
+        {
+          "name": "start",
+          "type": "integer",
+          "min": 1,
+          "max": 8
+        },
+        {
+          "name": "stop",
+          "type": "integer",
+          "min": 2,
+          "max": 9,
+          "greaterThan": "start"
+        },
+        {
+          "name": "a",
+          "type": "integer",
+          "min": 0,
+          "max": 7
+        },
+        {
+          "name": "b",
+          "type": "integer",
+          "min": 0,
+          "max": 7
+        },
+        {
+          "name": "frequency",
+          "type": "integer",
+          "min": 1,
+          "max": 255
+        },
+        {
+          "name": "period",
+          "type": "integer",
+          "min": 0,
+          "max": 255
+        }
+      ],
+      "deviceTarget": true,
+      "policy": "allowed"
+    },
+    {
+      "id": "trigger.vibration",
+      "tokens": [
+        "trigger",
+        "{target}",
+        "vibration",
+        "{position}",
+        "{amplitude}",
+        "{frequency}"
+      ],
+      "params": [
+        {
+          "name": "target",
+          "type": "enum",
+          "values": [
+            "left",
+            "right",
+            "both"
+          ]
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "min": 0,
+          "max": 9
+        },
+        {
+          "name": "amplitude",
+          "type": "integer",
+          "min": 1,
+          "max": 8
+        },
+        {
+          "name": "frequency",
+          "type": "integer",
+          "min": 1,
+          "max": 255
+        }
+      ],
+      "deviceTarget": true,
+      "policy": "allowed"
+    },
+    {
+      "id": "trigger.feedback-raw",
+      "tokens": [
+        "trigger",
+        "{target}",
+        "feedback-raw",
+        "{zones...}"
+      ],
+      "params": [
+        {
+          "name": "target",
+          "type": "enum",
+          "values": [
+            "left",
+            "right",
+            "both"
+          ]
+        },
+        {
+          "name": "zones",
+          "type": "array",
+          "length": 10,
+          "itemType": "integer",
+          "min": 0,
+          "max": 8
+        }
+      ],
+      "deviceTarget": true,
+      "policy": "allowed"
+    },
+    {
+      "id": "trigger.vibration-raw",
+      "tokens": [
+        "trigger",
+        "{target}",
+        "vibration-raw",
+        "{zones...}",
+        "{frequency}"
+      ],
+      "params": [
+        {
+          "name": "target",
+          "type": "enum",
+          "values": [
+            "left",
+            "right",
+            "both"
+          ]
+        },
+        {
+          "name": "zones",
+          "type": "array",
+          "length": 10,
+          "itemType": "integer",
+          "min": 0,
+          "max": 8
+        },
+        {
+          "name": "frequency",
+          "type": "integer",
+          "min": 1,
+          "max": 255
+        }
+      ],
+      "deviceTarget": true,
+      "policy": "allowed"
+    },
+    {
+      "id": "trigger.expert",
+      "tokens": [
+        "trigger",
+        "{target}",
+        "{mode}",
+        "{params...}"
+      ],
+      "params": [
+        {
+          "name": "target",
+          "type": "enum",
+          "values": [
+            "left",
+            "right",
+            "both"
+          ]
+        },
+        {
+          "name": "mode",
+          "type": "integer",
+          "min": 0,
+          "max": 255
+        },
+        {
+          "name": "params",
+          "type": "array",
+          "minLength": 0,
+          "maxLength": 9,
+          "itemType": "integer",
+          "min": 0,
+          "max": 255
+        }
+      ],
+      "deviceTarget": true,
+      "policy": "expert-confirmed",
+      "confirmation": true,
+      "autoApply": false
+    },
+    {
+      "id": "monitor",
+      "tokens": [
+        "monitor",
+        "[-w]",
+        "[add COMMAND]",
+        "[remove COMMAND]"
+      ],
+      "params": [],
+      "deviceTarget": false,
+      "policy": "excluded"
+    },
+    {
+      "id": "update",
+      "tokens": [
+        "update",
+        "FILE"
+      ],
+      "params": [],
+      "deviceTarget": true,
+      "policy": "excluded"
+    }
+  ]
+}
