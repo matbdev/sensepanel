@@ -9,6 +9,7 @@ namespace sensepanel {
 
 class AppSettings : public QObject {
     Q_OBJECT
+    Q_PROPERTY(QString controllerSkin READ controllerSkin WRITE setControllerSkin NOTIFY controllerSkinChanged)
     Q_PROPERTY(QString themeMode READ themeMode WRITE setThemeMode NOTIFY themeModeChanged)
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
     Q_PROPERTY(int pollingIntervalSec READ pollingIntervalSec WRITE setPollingIntervalSec NOTIFY pollingIntervalSecChanged)
@@ -23,6 +24,9 @@ class AppSettings : public QObject {
 
 public:
     explicit AppSettings(const XdgPaths& paths, QObject* parent = nullptr);
+
+    QString controllerSkin() const { return m_controllerSkin; }
+    void setControllerSkin(const QString& skin);
 
     QString themeMode() const { return m_themeMode; }
     void setThemeMode(const QString& mode);
@@ -60,6 +64,7 @@ public:
     bool save() const;
 
 signals:
+    void controllerSkinChanged();
     void themeModeChanged();
     void languageChanged();
     void pollingIntervalSecChanged();
@@ -73,6 +78,7 @@ signals:
 
 private:
     XdgPaths m_paths;
+    QString m_controllerSkin = QStringLiteral("black");
     QString m_themeMode = QStringLiteral("system"); // system | dark | light
     QString m_language = QStringLiteral("pt-BR");   // pt-BR | en-US
     int m_pollingIntervalSec = 5;                   // 3, 5, 10, 15, 30

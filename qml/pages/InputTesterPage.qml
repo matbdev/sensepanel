@@ -234,6 +234,7 @@ ScrollView {
                     spacing: Theme.s16
 
                     ControllerPreview {
+                        skin: controller.settings.controllerSkin
                         Layout.fillWidth: true
                         lightbarEnabled: !!controller.desiredLighting.enabled
                         red: controller.desiredLighting.red !== undefined ? controller.desiredLighting.red : 0

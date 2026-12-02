@@ -95,9 +95,27 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(ctrl.diagnosticLogs().join(QChar('\n')).contains(QStringLiteral("led-brightness 2")), 5000);
         const QString log = ctrl.diagnosticLogs().join(QChar('\n'));
         QVERIFY(log.contains(QStringLiteral("lightbar 17 34 51 200")));
+        QVERIFY(log.indexOf(QStringLiteral("lightbar off")) >= 0);
+        QVERIFY(log.indexOf(QStringLiteral("lightbar off")) < log.indexOf(QStringLiteral("lightbar 17 34 51 200")));
+        QVERIFY(!log.contains(QStringLiteral("lightbar on")));
         QVERIFY(log.contains(QStringLiteral("player-leds 3 instant")));
         QCOMPARE(ctrl.desiredLightingMap().value(QStringLiteral("syncState")).toString(), QStringLiteral("failed"));
         QVERIFY(ctrl.desiredLightingMap().value(QStringLiteral("lastError")).toString().contains(QStringLiteral("RGB write failed")));
+    }
+
+    void testControllerSkinPersistence() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const XdgPaths paths(dir.path());
+        {
+            AppSettings settings(paths);
+            settings.setControllerSkin(QStringLiteral("chroma-green"));
+            QCOMPARE(settings.controllerSkin(), QStringLiteral("chroma-green"));
+        }
+        AppSettings settings(paths);
+        QCOMPARE(settings.controllerSkin(), QStringLiteral("chroma-green"));
+        settings.setControllerSkin(QStringLiteral("invalid"));
+        QCOMPARE(settings.controllerSkin(), QStringLiteral("black"));
     }
 
     // T11: Actual compiled binary launch smoke (--version and --help)

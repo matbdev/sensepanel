@@ -15,14 +15,16 @@ QVector<ProfileApplyStep> ProfileApplier::planSteps(const ProfileRecord& profile
     const auto& s = profile.settings;
 
     // 1. Lighting -> Player LEDs -> Auxiliary LED brightness
-    if (s.lighting.enabled.has_value()) {
+    // Release firmware-default lightbar mode before applying a custom RGB.
+    // An explicitly disabled profile must never reactivate its lightbar.
+    if (s.lighting.enabled.has_value() || s.lighting.rgb.has_value()) {
         steps.push_back({
-            *s.lighting.enabled ? QStringLiteral("Lightbar: ON") : QStringLiteral("Lightbar: OFF"),
-            CommandBuilder::makeLightbarStateRequest(target, epoch, *s.lighting.enabled)
+            QStringLiteral("Lightbar: release/off"),
+            CommandBuilder::makeLightbarStateRequest(target, epoch, false)
         });
     }
-    if (s.lighting.rgb.has_value()) {
-        const auto& c = *s.lighting.rgb;
+    if (s.lighting.enabled.value_or(true) && (s.lighting.rgb.has_value() || s.lighting.enabled.value_or(false))) {
+        const auto c = s.lighting.rgb.value_or(std::array<int, 3>{0, 112, 255});
         steps.push_back({
             QStringLiteral("Lightbar RGB (%1, %2, %3)").arg(c[0]).arg(c[1]).arg(c[2]),
             CommandBuilder::makeLightbarRgbRequest(target, epoch, c[0], c[1], c[2], s.lighting.brightness)

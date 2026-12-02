@@ -676,9 +676,11 @@ void AppController::sendLighting(bool notify, bool lightbar, bool player, bool a
     QVector<CliRequest> requests;
     if (lightbar) {
         const bool enabled = requested.enabled.value_or(true);
-        requests.append(CommandBuilder::makeLightbarStateRequest(key, epoch, enabled));
-        if (enabled && requested.rgb.has_value()) {
-            const auto& c = *requested.rgb;
+        // Upstream issues #12/#49: "lightbar on" selects the firmware default
+        // and can lock out custom RGB. Release the lightbar before writing RGB.
+        requests.append(CommandBuilder::makeLightbarStateRequest(key, epoch, false));
+        if (enabled) {
+            const auto c = requested.rgb.value_or(std::array<int, 3>{0, 112, 255});
             requests.append(CommandBuilder::makeLightbarRgbRequest(key, epoch, c[0], c[1], c[2], requested.brightness));
         }
     }

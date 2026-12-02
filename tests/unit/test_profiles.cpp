@@ -148,6 +148,17 @@ private slots:
 
         DeviceKey key{QStringLiteral("00:11:22:33:44:55"), Transport::Bluetooth};
 
+        const auto lightingSteps = ProfileApplier::planSteps(rec, key, 1, false, true);
+        QCOMPARE(lightingSteps[0].request.operation, CliOperation::LightbarState);
+        QCOMPARE(lightingSteps[0].request.payload.value(QStringLiteral("state")).toString(), QStringLiteral("off"));
+        QCOMPARE(lightingSteps[1].request.operation, CliOperation::LightbarRgb);
+        auto disabledProfile = rec;
+        disabledProfile.settings.lighting.enabled = false;
+        const auto disabledSteps = ProfileApplier::planSteps(disabledProfile, key, 1, false, true);
+        for (const auto& step : disabledSteps) {
+            QVERIFY(step.request.operation != CliOperation::LightbarRgb);
+        }
+
         // Fail on the 2nd command (lightbar RGB) -> halts remaining commands and reports partial!
         int callIdx = 0;
         fake.setCustomHandler([&](const QString&, const QStringList&) {

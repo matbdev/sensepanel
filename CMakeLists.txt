@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 
 project(SensePanel
-    VERSION 1.0.1
+    VERSION 1.0.2
     DESCRIPTION "Linux desktop utility for DualSense and DualSense Edge controllers"
     LANGUAGES CXX
 )

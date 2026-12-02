@@ -8,10 +8,31 @@
 #include <QSet>
 
 namespace sensepanel {
+namespace {
+QString validatedSkin(const QString& skin) {
+    static const QSet<QString> valid = {
+        QStringLiteral("black"), QStringLiteral("white"), QStringLiteral("chroma-green"),
+        QStringLiteral("galactic"), QStringLiteral("retro"), QStringLiteral("chroma-blue"),
+        QStringLiteral("starlight"), QStringLiteral("purple"), QStringLiteral("edge"),
+        QStringLiteral("camo")
+    };
+    return valid.contains(skin) ? skin : QStringLiteral("black");
+}
+}
+
 
 AppSettings::AppSettings(const XdgPaths& paths, QObject* parent)
     : QObject(parent), m_paths(paths) {
     load();
+}
+
+void AppSettings::setControllerSkin(const QString& skin) {
+    const auto norm = validatedSkin(skin);
+    if (m_controllerSkin != norm) {
+        m_controllerSkin = norm;
+        save();
+        emit controllerSkinChanged();
+    }
 }
 
 void AppSettings::setThemeMode(const QString& mode) {
@@ -120,6 +141,7 @@ bool AppSettings::load() {
     if (obj.value(QStringLiteral("schemaVersion")).toInt(1) != 1) {
         return false;
     }
+    m_controllerSkin = validatedSkin(obj.value(QStringLiteral("controllerSkin")).toString(QStringLiteral("black")));
     const QString theme = obj.value(QStringLiteral("themeMode")).toString(QStringLiteral("system"));
     if (theme == QStringLiteral("dark") || theme == QStringLiteral("light") || theme == QStringLiteral("system")) {
         m_themeMode = theme;
@@ -154,6 +176,7 @@ bool AppSettings::save() const {
     }
     QJsonObject obj;
     obj.insert(QStringLiteral("schemaVersion"), 1);
+    obj.insert(QStringLiteral("controllerSkin"), m_controllerSkin);
     obj.insert(QStringLiteral("themeMode"), m_themeMode);
     obj.insert(QStringLiteral("language"), m_language);
     obj.insert(QStringLiteral("pollingIntervalSec"), m_pollingIntervalSec);

@@ -137,6 +137,7 @@ ScrollView {
                     spacing: Theme.s16
 
                     ControllerPreview {
+                        skin: controller.settings.controllerSkin
                         Layout.fillWidth: true
                         lightbarEnabled: edEnabled
                         red: edR
@@ -145,7 +146,7 @@ ScrollView {
                         brightness: edBrightness
                         playerLedBits: controller.playerLedBitmask(edPlayerLeds)
                         playerLedBrightness: edLedBrightness
-                        caption: qsTr("Prévia local (desejado — brilho escala os canais RGB na CLI)")
+
                     }
 
                     Label {
@@ -228,7 +229,7 @@ ScrollView {
 
                     SettingsRow {
                         label: qsTr("Barra de luz")
-                        helpText: qsTr("Comando separado lightbar on/off")
+                        helpText: qsTr("Ativa ou desativa a barra de luz.")
                         SenseSwitch {
                             checked: edEnabled
                             focusPolicy: Qt.StrongFocus
@@ -293,7 +294,7 @@ ScrollView {
                     }
                     SliderSpinRow {
                         label: qsTr("Brilho da barra")
-                        helpText: qsTr("Escala R/G/B na CLI (0–255); não é um valor lido independentemente do controle.")
+                        helpText: qsTr("Intensidade da iluminação.")
                         from: 0; to: 255; value: edBrightness
                         controlEnabled: edEnabled
                         onValueEdited: function(v) { edBrightness = v; syncToController() }
@@ -397,7 +398,7 @@ ScrollView {
 
                 SettingsRow {
                     label: qsTr("Transição instantânea (instant)")
-                    helpText: qsTr("Envia o token literal 'instant' em player-leds.")
+                    helpText: qsTr("Altera o padrão sem transição.")
                     SenseSwitch {
                         checked: edInstant
                         focusPolicy: Qt.StrongFocus
@@ -408,7 +409,7 @@ ScrollView {
 
                 SettingsRow {
                     label: qsTr("Nível numérico de brilho auxiliar (led-brightness 0–2)")
-                    helpText: qsTr("Exibido numericamente (0, 1, 2) até confirmação física da ordem no seu hardware.")
+                    helpText: qsTr("Brilho dos indicadores de jogador.")
                     RowLayout {
                         spacing: 8
                         Repeater {
