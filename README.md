@@ -148,3 +148,18 @@ Antes de considerar suporte completo em hardware real, registre versão do Pop!_
 - **Steam e jogos**: o Steam Input ou jogos ativos podem sobrescrever configurações do controle após o envio pelo SensePanel.
 - **Bandeja no COSMIC**: a exposição de `StatusNotifierItem` depende dos applets ativos no painel COSMIC; se indisponível, o SensePanel mantém a janela acessível e desabilita *Minimizar para a bandeja*.
 - **Licença do projeto**: provisória (recomendada MIT para o código original do SensePanel; consulte [assets/THIRD_PARTY_NOTICES.md](assets/THIRD_PARTY_NOTICES.md)).
+
+
+### Upgrade an existing DEB installation
+
+From an up-to-date checkout on your development branch (based on the latest main), close SensePanel and run:
+
+```bash
+cmake --preset release
+cmake --build --preset release
+ctest --preset release --output-on-failure
+cpack --config build/release/CPackConfig.cmake -G DEB
+sudo apt install ./dist/sensepanel_1.0.1_amd64.deb
+````
+
+If the physical lightbar does not follow the preview, close Steam and other controller managers and test the installed CLI directly with `dualsensectl lightbar 255 0 0 255` and `dualsensectl player-leds 3 instant` (with exactly one controller connected). If those commands do not change the controller, the issue is below SensePanel; inspect CLI version, permissions and diagnostics instead of running the application as root.

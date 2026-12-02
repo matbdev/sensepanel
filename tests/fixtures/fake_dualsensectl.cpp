@@ -105,6 +105,10 @@ int main(int argc, char* argv[]) {
 
     if (args.size() >= 3 && args[0] == "-d") {
         const std::string& cmd = args[2];
+        if (mode == "lighting-rgb-error" && cmd == "lightbar" && args.size() >= 6) {
+            std::cerr << "Error: RGB write failed\n";
+            return 0;
+        }
         if (cmd == "battery") {
             std::cout << "85 discharging\n";
             return 0;
