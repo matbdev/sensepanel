@@ -56,7 +56,6 @@ ColumnLayout {
 
             onValueModified: {
                 if (value !== root.value) {
-                    root.value = value
                     root.valueEdited(value)
                 }
             }
@@ -133,7 +132,6 @@ ColumnLayout {
         onMoved: {
             const iv = Math.round(value)
             if (iv !== root.value) {
-                root.value = iv
                 root.valueEdited(iv)
             }
         }

@@ -14,7 +14,7 @@ ScrollView {
     contentWidth: availableWidth
 
     property var lighting: controller.desiredLighting
-    property bool canWrite: !!controller.selectedDevice.canWrite
+    property bool canWrite: !!controller.selectedDevice.canWrite && !controller.cliReadOnlyFallback
     property string hexError: ""
 
     property bool edEnabled: lighting.enabled !== undefined ? lighting.enabled : true
@@ -95,6 +95,16 @@ ScrollView {
         }
 
         InlineNotice {
+            visible: controller.hasSelectedDevice && !canWrite
+            Layout.fillWidth: true
+            kind: "error"
+            title: qsTr("Iluminação indisponível")
+            message: controller.cliReadOnlyFallback
+                     ? qsTr("A versão do dualsensectl não foi verificada. Confira o caminho e a versão em Diagnóstico.")
+                     : (controller.selectedDevice.lastError || qsTr("Verifique a conexão e as permissões do controle."))
+        }
+
+        InlineNotice {
             visible: lighting.lastError && lighting.lastError !== ""
             Layout.fillWidth: true
             kind: "error"
@@ -134,6 +144,7 @@ ScrollView {
                         blue: edB
                         brightness: edBrightness
                         playerLedBits: controller.playerLedBitmask(edPlayerLeds)
+                        playerLedBrightness: edLedBrightness
                         caption: qsTr("Prévia local (desejado — brilho escala os canais RGB na CLI)")
                     }
 
@@ -289,8 +300,8 @@ ScrollView {
                     }
 
                     SettingsRow {
-                        label: qsTr("Prévia ao vivo (opcional)")
-                        helpText: qsTr("Desativada por padrão. Envia cores com debounce ao mover os controles.")
+                        label: qsTr("Aplicar alterações ao vivo")
+                        helpText: qsTr("Envia RGB, estado da barra e LEDs auxiliares após cada edição. Desative para editar sem enviar.")
                         SenseSwitch {
                             checked: controller.liveLightingPreview
                             enabled: canWrite
@@ -313,12 +324,12 @@ ScrollView {
                         SenseButton {
                             text: qsTr("Reverter edições")
                             variant: "secondary"
-                            onClicked: controller.revertLightingEdits()
+                            onClicked: { controller.revertLightingEdits(); if (controller.liveLightingPreview && canWrite) controller.applyLighting() }
                         }
                         SenseButton {
                             text: qsTr("Padrão do app")
                             variant: "ghost"
-                            onClicked: controller.resetLightingDefaults()
+                            onClicked: { controller.resetLightingDefaults(); if (controller.liveLightingPreview && canWrite) controller.applyLighting() }
                         }
                     }
                 }

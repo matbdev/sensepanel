@@ -224,12 +224,13 @@ ScrollView {
                 ControllerPreview {
                     Layout.fillWidth: true
                     lightbarEnabled: !!controller.desiredLighting.enabled
-                    red: controller.desiredLighting.red || 0
-                    green: controller.desiredLighting.green || 112
-                    blue: controller.desiredLighting.blue || 255
-                    brightness: controller.desiredLighting.brightness || 220
+                    red: controller.desiredLighting.red !== undefined ? controller.desiredLighting.red : 0
+                    green: controller.desiredLighting.green !== undefined ? controller.desiredLighting.green : 112
+                    blue: controller.desiredLighting.blue !== undefined ? controller.desiredLighting.blue : 255
+                    brightness: controller.desiredLighting.brightness !== undefined ? controller.desiredLighting.brightness : 220
                     playerLedBits: controller.playerLedBitmask(controller.desiredLighting.playerLeds || 0)
-                    caption: qsTr("Silhueta geométrica local · LEDs exibem o estado desejado")
+                        playerLedBrightness: controller.desiredLighting.ledBrightness || 0
+                    caption: qsTr("Ilustração vetorial · LEDs exibem o estado desejado")
                 }
             }
         }

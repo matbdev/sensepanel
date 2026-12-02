@@ -5,6 +5,7 @@
 #include <QFile>
 #include <QProcess>
 #include <QTemporaryDir>
+#include <QScopeGuard>
 #include <QtTest>
 
 using namespace sensepanel;
@@ -72,6 +73,31 @@ private slots:
             QVERIFY(!report.contains(QStringLiteral("00:11:22:33:44:55")));
             QVERIFY(!report.contains(QStringLiteral("66:77:88:99:AA:BB")));
         }
+    }
+
+    void testLiveLightingSendsAllCommandsAndKeepsPartialFailure() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        qputenv("FAKE_CLI_MODE", "lighting-rgb-error");
+        const auto cleanup = qScopeGuard([] { qunsetenv("FAKE_CLI_MODE"); });
+        AppController::Options opts;
+        opts.startInDemo = false;
+        opts.enableTray = false;
+        opts.enablePlatformDaemons = false;
+        opts.storageOverrideDir = dir.path();
+        opts.explicitCliOverride = QStringLiteral(SENSEPANEL_FAKE_CLI_PATH);
+        AppController ctrl(opts);
+        ctrl.startInitialDiscovery();
+        QTRY_VERIFY_WITH_TIMEOUT(ctrl.selectedDeviceMap().value(QStringLiteral("canWrite")).toBool(), 4000);
+        QTRY_COMPARE_WITH_TIMEOUT(ctrl.cliVersion(), QStringLiteral("0.7.0"), 4000);
+        QVERIFY(ctrl.liveLightingPreview());
+        ctrl.updateDesiredLighting(true, 17, 34, 51, 200, 3, true, 2);
+        QTRY_VERIFY_WITH_TIMEOUT(ctrl.diagnosticLogs().join(QChar('\n')).contains(QStringLiteral("led-brightness 2")), 5000);
+        const QString log = ctrl.diagnosticLogs().join(QChar('\n'));
+        QVERIFY(log.contains(QStringLiteral("lightbar 17 34 51 200")));
+        QVERIFY(log.contains(QStringLiteral("player-leds 3 instant")));
+        QCOMPARE(ctrl.desiredLightingMap().value(QStringLiteral("syncState")).toString(), QStringLiteral("failed"));
+        QVERIFY(ctrl.desiredLightingMap().value(QStringLiteral("lastError")).toString().contains(QStringLiteral("RGB write failed")));
     }
 
     // T11: Actual compiled binary launch smoke (--version and --help)

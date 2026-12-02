@@ -12,6 +12,7 @@
 #include <QFileInfo>
 #include <QUrl>
 #include <QUuid>
+#include <memory>
 
 namespace sensepanel {
 
@@ -130,23 +131,10 @@ AppController::AppController(const Options& opts, QObject* parent)
     m_livePreviewDebounce.setSingleShot(true);
     m_livePreviewDebounce.setInterval(180);
     connect(&m_livePreviewDebounce, &QTimer::timeout, this, [this]() {
-        if (!m_liveLightingPreview) return;
         const auto snap = currentSelectedSnapshot();
-        if (!snap.has_value() || !snap->canAcceptWrites() || !m_desired.lighting.rgb.has_value()) return;
-        const auto& c = *m_desired.lighting.rgb;
-        auto req = CommandBuilder::makeLightbarRgbRequest(snap->key, snap->epoch, c[0], c[1], c[2], m_desired.lighting.brightness);
-        req.coalesceKey = QStringLiteral("live-rgb:") + snap->key.stableId();
-        activeClient()->enqueue(req, [this](const CliResult& r) {
-            if (r.status == CliStatus::SentUnverified) {
-                m_desired.lighting.sync.state = WriteDeliveryState::SentUnverified;
-                m_desired.lighting.sync.lastSentAt = QDateTime::currentDateTimeUtc();
-                m_desired.lighting.sync.lastError.clear();
-            } else if (r.status != CliStatus::Cancelled) {
-                m_desired.lighting.sync.state = WriteDeliveryState::Failed;
-                m_desired.lighting.sync.lastError = r.message;
-            }
-            emit desiredStateChanged();
-        }, false);
+        if (!m_liveLightingPreview || !snap.has_value() ||
+            snap->key.stableId() != m_livePreviewTarget || snap->epoch != m_livePreviewEpoch) return;
+        sendLighting(false);
     });
 
     // Apply language
@@ -276,6 +264,8 @@ QVariantMap AppController::selectedDeviceMap() const {
 void AppController::setDemoMode(bool demo) {
     if (m_demoMode == demo) return;
 
+    m_livePreviewDebounce.stop();
+    ++m_lightingRevision;
     // Close active input stream & cancel in-flight ops before switching domains
     activeInput()->closeDevice();
     activeClient()->cancelAll();
@@ -392,6 +382,8 @@ void AppController::refreshDevices() {
             for (const auto& prev : m_deviceModel.snapshots()) {
                 activeClient()->cancelForDevice(prev.key, true);
             }
+            m_livePreviewDebounce.stop();
+            ++m_lightingRevision;
             m_deviceModel.clear();
             m_selectedDeviceId.clear();
             emit selectedDeviceChanged();
@@ -432,6 +424,8 @@ void AppController::refreshDevices() {
 
         // Maintain current selection if still present; otherwise pick first device
         if (m_selectedDeviceId.isEmpty() || m_deviceModel.indexOfStableId(m_selectedDeviceId) < 0) {
+            m_livePreviewDebounce.stop();
+            ++m_lightingRevision;
             m_selectedDeviceId = parsed.devices.isEmpty() ? QString() : parsed.devices.first().key.stableId();
         }
 
@@ -453,6 +447,8 @@ void AppController::selectDevice(const QString& stableId) {
     if (stableId == m_selectedDeviceId) return;
     if (m_deviceModel.indexOfStableId(stableId) < 0) return;
 
+    m_livePreviewDebounce.stop();
+    ++m_lightingRevision;
     // Bump epoch / cancel pending reads for old target so stale results never pollute new selection
     if (const auto prev = currentSelectedSnapshot()) {
         activeClient()->cancelForDevice(prev->key, false);
@@ -612,6 +608,7 @@ QVariantMap AppController::desiredLightingMap() const {
 void AppController::setLiveLightingPreview(bool enabled) {
     if (m_liveLightingPreview != enabled) {
         m_liveLightingPreview = enabled;
+        if (!enabled) m_livePreviewDebounce.stop();
         emit liveLightingPreviewChanged();
     }
 }
@@ -623,12 +620,20 @@ void AppController::updateDesiredLighting(bool enabled, int r, int g, int b, int
     m_desired.lighting.playerLeds = qBound(0, playerLeds, 7);
     m_desired.lighting.playerLedsInstant = instant;
     m_desired.lighting.ledBrightness = qBound(0, ledBrightness, 2);
+    ++m_lightingRevision;
     m_desired.lighting.sync.state = WriteDeliveryState::Desired;
+    m_desired.lighting.sync.lastError.clear();
     emit desiredStateChanged();
+    scheduleLightingPreview();
+}
 
-    if (m_liveLightingPreview && enabled) {
-        m_livePreviewDebounce.start();
-    }
+void AppController::scheduleLightingPreview() {
+    m_livePreviewDebounce.stop();
+    const auto snap = currentSelectedSnapshot();
+    if (!m_liveLightingPreview || !snap.has_value() || !snap->canAcceptWrites() || cliReadOnlyFallback()) return;
+    m_livePreviewTarget = snap->key.stableId();
+    m_livePreviewEpoch = snap->epoch;
+    m_livePreviewDebounce.start();
 }
 
 QVariantMap AppController::parseHexColor(const QString& hex) const {
@@ -651,99 +656,104 @@ QVariantList AppController::playerLedBitmask(int pattern) const {
 }
 
 void AppController::applyLighting() {
+    sendLighting(true);
+}
+
+void AppController::sendLighting(bool notify, bool lightbar, bool player, bool auxiliary) {
+    m_livePreviewDebounce.stop();
     const auto snap = currentSelectedSnapshot();
-    if (!snap.has_value() || !snap->canAcceptWrites()) {
-        emit toastRequested(tr("No writable controller selected."), QStringLiteral("warning"));
+    if (!snap.has_value() || !snap->canAcceptWrites() || cliReadOnlyFallback()) {
+        if (notify) emit toastRequested(tr("No writable controller selected. Check connection, permissions and CLI version."), QStringLiteral("warning"));
         return;
     }
 
-    m_lastCommittedLighting = m_desired.lighting;
-    m_desired.lighting.sync.lastRequestedAt = QDateTime::currentDateTimeUtc();
-    const bool enabled = m_desired.lighting.enabled.value_or(true);
-
-    auto handleRes = [this](const CliResult& r, bool isLast) {
-        if (r.status == CliStatus::SentUnverified) {
-            if (isLast) {
-                m_desired.lighting.sync.state = WriteDeliveryState::SentUnverified;
-                m_desired.lighting.sync.lastSentAt = QDateTime::currentDateTimeUtc();
-                m_desired.lighting.sync.lastError.clear();
-                emit toastRequested(tr("Lighting settings sent (not hardware-verified)."), QStringLiteral("success"));
-            }
-        } else if (r.status == CliStatus::Cancelled) {
-            m_desired.lighting.sync.state = WriteDeliveryState::Uncertain;
-            m_desired.lighting.sync.lastError = r.message;
-        } else {
-            m_desired.lighting.sync.state = WriteDeliveryState::Failed;
-            m_desired.lighting.sync.lastError = r.message;
-            emit toastRequested(tr("Lighting write failed: %1").arg(r.message), QStringLiteral("error"));
+    // Capture the desired state and device once. Never let an older batch overwrite newer edits.
+    const auto requested = m_desired.lighting;
+    const auto revision = ++m_lightingRevision;
+    const auto key = snap->key;
+    const auto epoch = snap->epoch;
+    const bool demo = m_demoMode;
+    QVector<CliRequest> requests;
+    if (lightbar) {
+        const bool enabled = requested.enabled.value_or(true);
+        requests.append(CommandBuilder::makeLightbarStateRequest(key, epoch, enabled));
+        if (enabled && requested.rgb.has_value()) {
+            const auto& c = *requested.rgb;
+            requests.append(CommandBuilder::makeLightbarRgbRequest(key, epoch, c[0], c[1], c[2], requested.brightness));
         }
-        emit desiredStateChanged();
-    };
-
-    activeClient()->enqueue(CommandBuilder::makeLightbarStateRequest(snap->key, snap->epoch, enabled),
-                            [handleRes](const CliResult& r) { handleRes(r, false); }, true);
-    if (enabled && m_desired.lighting.rgb.has_value()) {
-        const auto& c = *m_desired.lighting.rgb;
-        activeClient()->enqueue(CommandBuilder::makeLightbarRgbRequest(snap->key, snap->epoch, c[0], c[1], c[2], m_desired.lighting.brightness),
-                                [handleRes](const CliResult& r) { handleRes(r, false); }, true);
     }
-    activeClient()->enqueue(CommandBuilder::makePlayerLedsRequest(snap->key, snap->epoch, m_desired.lighting.playerLeds.value_or(1), m_desired.lighting.playerLedsInstant),
-                            [handleRes](const CliResult& r) { handleRes(r, false); }, true);
-    activeClient()->enqueue(CommandBuilder::makeLedBrightnessRequest(snap->key, snap->epoch, m_desired.lighting.ledBrightness.value_or(0)),
-                            [handleRes](const CliResult& r) { handleRes(r, true); }, true);
+    if (player) requests.append(CommandBuilder::makePlayerLedsRequest(key, epoch, requested.playerLeds.value_or(1), requested.playerLedsInstant));
+    if (auxiliary) requests.append(CommandBuilder::makeLedBrightnessRequest(key, epoch, requested.ledBrightness.value_or(0)));
+    if (requests.isEmpty()) return;
+
+    struct Batch {
+        int pending = 0;
+        bool failed = false;
+        bool uncertain = false;
+        QStringList errors;
+    };
+    const auto batch = std::make_shared<Batch>();
+    batch->pending = requests.size();
+    m_desired.lighting.sync.lastRequestedAt = QDateTime::currentDateTimeUtc();
+    m_desired.lighting.sync.state = WriteDeliveryState::Desired;
+    m_desired.lighting.sync.lastError.clear();
+    emit desiredStateChanged();
+
+    auto* client = activeClient();
+    for (auto& req : requests) {
+        // Coalesce superseded pending writes, without cancelling a write already sent.
+        req.coalesceKey = QStringLiteral("lighting:%1:%2").arg(key.stableId()).arg(static_cast<int>(req.operation));
+        client->enqueue(req, [this, batch, requested, revision, key, epoch, demo, notify, lightbar, player, auxiliary](const CliResult& result) {
+            if (result.status != CliStatus::SentUnverified) {
+                if (result.status == CliStatus::Cancelled) batch->uncertain = true;
+                else batch->failed = true;
+                batch->errors.append(result.message.isEmpty() ? tr("Lighting command failed.") : result.message);
+            }
+            if (--batch->pending != 0) return;
+            const auto current = currentSelectedSnapshot();
+            if (revision != m_lightingRevision || demo != m_demoMode || !current.has_value() ||
+                !(current->key == key) || current->epoch != epoch) return;
+
+            auto& sync = m_desired.lighting.sync;
+            if (batch->failed || batch->uncertain) {
+                sync.state = batch->failed ? WriteDeliveryState::Failed : WriteDeliveryState::Uncertain;
+                sync.lastError = batch->errors.join(QStringLiteral("\n"));
+                if (notify) emit toastRequested(tr("Lighting write failed: %1").arg(sync.lastError), QStringLiteral("error"));
+            } else {
+                sync.state = WriteDeliveryState::SentUnverified;
+                sync.lastSentAt = QDateTime::currentDateTimeUtc();
+                sync.lastError.clear();
+                if (notify && lightbar && player && auxiliary) m_lastCommittedLighting = requested;
+                if (notify) emit toastRequested(tr("Lighting settings sent (not hardware-verified)."), QStringLiteral("success"));
+            }
+            emit desiredStateChanged();
+        }, true);
+    }
 }
 
 void AppController::applyLightbarStateOnly(bool enabled) {
     m_desired.lighting.enabled = enabled;
-    emit desiredStateChanged();
-    const auto snap = currentSelectedSnapshot();
-    if (!snap.has_value() || !snap->canAcceptWrites()) return;
-    activeClient()->enqueue(CommandBuilder::makeLightbarStateRequest(snap->key, snap->epoch, enabled), [this](const CliResult& r) {
-        m_desired.lighting.sync.state = (r.status == CliStatus::SentUnverified) ? WriteDeliveryState::SentUnverified : WriteDeliveryState::Failed;
-        m_desired.lighting.sync.lastError = (r.status == CliStatus::SentUnverified) ? QString() : r.message;
-        if (r.status == CliStatus::SentUnverified) m_desired.lighting.sync.lastSentAt = QDateTime::currentDateTimeUtc();
-        emit desiredStateChanged();
-    }, true);
+    sendLighting(true, true, false, false);
 }
 
 void AppController::applyPlayerLedsOnly() {
-    const auto snap = currentSelectedSnapshot();
-    if (!snap.has_value() || !snap->canAcceptWrites()) return;
-    activeClient()->enqueue(CommandBuilder::makePlayerLedsRequest(snap->key, snap->epoch, m_desired.lighting.playerLeds.value_or(1), m_desired.lighting.playerLedsInstant), [this](const CliResult& r) {
-        m_desired.lighting.sync.state = (r.status == CliStatus::SentUnverified) ? WriteDeliveryState::SentUnverified : WriteDeliveryState::Failed;
-        m_desired.lighting.sync.lastError = (r.status == CliStatus::SentUnverified) ? QString() : r.message;
-        if (r.status == CliStatus::SentUnverified) {
-            m_desired.lighting.sync.lastSentAt = QDateTime::currentDateTimeUtc();
-            emit toastRequested(tr("Player LEDs pattern sent (unverified)."), QStringLiteral("success"));
-        } else {
-            emit toastRequested(r.message, QStringLiteral("error"));
-        }
-        emit desiredStateChanged();
-    }, true);
+    sendLighting(true, false, true, false);
 }
 
 void AppController::applyLedBrightnessOnly() {
-    const auto snap = currentSelectedSnapshot();
-    if (!snap.has_value() || !snap->canAcceptWrites()) return;
-    activeClient()->enqueue(CommandBuilder::makeLedBrightnessRequest(snap->key, snap->epoch, m_desired.lighting.ledBrightness.value_or(0)), [this](const CliResult& r) {
-        m_desired.lighting.sync.state = (r.status == CliStatus::SentUnverified) ? WriteDeliveryState::SentUnverified : WriteDeliveryState::Failed;
-        m_desired.lighting.sync.lastError = (r.status == CliStatus::SentUnverified) ? QString() : r.message;
-        if (r.status == CliStatus::SentUnverified) {
-            m_desired.lighting.sync.lastSentAt = QDateTime::currentDateTimeUtc();
-            emit toastRequested(tr("Auxiliary LED brightness sent (unverified)."), QStringLiteral("success"));
-        } else {
-            emit toastRequested(r.message, QStringLiteral("error"));
-        }
-        emit desiredStateChanged();
-    }, true);
+    sendLighting(true, false, false, true);
 }
 
 void AppController::revertLightingEdits() {
+    m_livePreviewDebounce.stop();
+    ++m_lightingRevision;
     m_desired.lighting = m_lastCommittedLighting;
     emit desiredStateChanged();
 }
 
 void AppController::resetLightingDefaults() {
+    m_livePreviewDebounce.stop();
+    ++m_lightingRevision;
     m_desired.lighting.enabled = true;
     m_desired.lighting.rgb = std::array<int, 3>{0, 112, 255};
     m_desired.lighting.brightness = 220;

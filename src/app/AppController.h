@@ -280,6 +280,8 @@ private:
     void appendLog(const QString& entry);
     void applyTranslator(const QString& language);
     void syncTrayState();
+    void scheduleLightingPreview();
+    void sendLighting(bool notify, bool lightbar = true, bool player = true, bool auxiliary = true);
     static TriggerEffectSpec triggerSpecFromMap(const QVariantMap& m, bool* okOut = nullptr);
     static QVariantMap triggerSpecToMap(const TriggerEffectSpec& s);
 
@@ -311,7 +313,10 @@ private:
     QString m_selectedDeviceId;
     bool m_demoMode = false;
     bool m_initialLoading = true;
-    bool m_liveLightingPreview = false;
+    bool m_liveLightingPreview = true;
+    quint64 m_lightingRevision = 0;
+    QString m_livePreviewTarget;
+    quint64 m_livePreviewEpoch = 0;
     bool m_inputPageActive = false;
 
     QString m_cliStatusMessage;

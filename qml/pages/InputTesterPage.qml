@@ -236,11 +236,17 @@ ScrollView {
                     ControllerPreview {
                         Layout.fillWidth: true
                         lightbarEnabled: !!controller.desiredLighting.enabled
-                        red: controller.desiredLighting.red || 0
-                        green: controller.desiredLighting.green || 112
-                        blue: controller.desiredLighting.blue || 255
-                        brightness: controller.desiredLighting.brightness || 220
+                        red: controller.desiredLighting.red !== undefined ? controller.desiredLighting.red : 0
+                        green: controller.desiredLighting.green !== undefined ? controller.desiredLighting.green : 112
+                        blue: controller.desiredLighting.blue !== undefined ? controller.desiredLighting.blue : 255
+                        brightness: controller.desiredLighting.brightness !== undefined ? controller.desiredLighting.brightness : 220
+                        playerLedBits: controller.playerLedBitmask(controller.desiredLighting.playerLeds || 0)
+                        playerLedBrightness: controller.desiredLighting.ledBrightness || 0
                         activeButtons: snap.buttons || ({})
+                        leftX: snap.leftX || 0
+                        leftY: snap.leftY || 0
+                        rightX: snap.rightX || 0
+                        rightY: snap.rightY || 0
                         l2Progress: snap.l2 || 0
                         r2Progress: snap.r2 || 0
                         caption: snap.active

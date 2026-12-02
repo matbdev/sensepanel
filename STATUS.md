@@ -80,3 +80,10 @@ Estado atual: **Fases 0 a 8 concluídas** na branch `feat/sensepanel-desktop` (`
 - **Validação física (T13) pendente**: nenhum comando foi enviado a controle DualSense físico nesta execução automatizada. Validar manualmente conforme checklist em `README.md` (USB/BT, bateria real, direção dos 5 LEDs, `led-brightness 0–2`, efeitos de gatilho em força baixa, áudio USB/BT, SDL2 input/rumble, convivência com Steam e applet de tray no COSMIC).
 - `desktop-file-validate` emitiu aviso informativo (*hint*) sobre múltiplas categorias principais (`Utility;Game;`), conforme especificado em `docs/LINUX_INTEGRATION.md`, saindo com código `0`.
 - `LICENSE` permanece pendente de escolha formal do proprietário do repositório antes de publicação pública.
+
+
+## 1.0.1 — controller artwork and lighting reliability
+
+- Replaced the generic controller schematic in the live QML preview with hand-authored, scalable front-view vector artwork based on the user’s black DualSense reference; no reference image is shipped.
+- Enabled explicit lighting edits to send automatically by default (debounced), including player LEDs and auxiliary brightness; manual mode remains available. Preserve batch errors, zero-valued RGB/brightness, and device identity when switching connections.
+- Added a fake-CLI regression for a failed RGB write followed by successful auxiliary writes. Physical RGB/LED behavior and exact visual fidelity require validation on the user's controller; CI/build status must be checked separately.
