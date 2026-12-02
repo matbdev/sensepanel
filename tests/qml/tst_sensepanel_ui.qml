@@ -39,9 +39,13 @@ Item {
             const blackArtwork = grabImage(win.contentItem)
             const previewOrigin = globalPreview.mapToItem(win.contentItem, 0, 0)
             verify(globalPreview.width > 0 && globalPreview.height > 0)
-            const skins = ["black","white","chroma-green","galactic","retro","chroma-blue","starlight","purple","edge","camo"]
+            const skins = win.controllerSkins.map(function(s) { return s.key })
+            compare(skins.length, 50)
+            compare(skins.filter(function(key, idx) { return skins.indexOf(key) === idx }).length, skins.length)
+            compare(skins[0], "black")
             for (let i = 0; i < skins.length; ++i) {
                 testAppController.settings.controllerSkin = skins[i]
+                tryCompare(testAppController.settings, "controllerSkin", skins[i])
                 tryCompare(globalPreview, "resolvedSkin", skins[i])
                 tryVerify(function() { return globalPreview.artworkReady }, 3000)
                 if (skins[i] === "white") {
@@ -59,6 +63,18 @@ Item {
                 }
             }
             testAppController.settings.controllerSkin = "black"
+            const gallery = win.appearanceGallery
+            verify(gallery !== null)
+            gallery.open()
+            tryVerify(function() { return gallery.visible }, 2000)
+            compare(gallery.filteredSkins.length, 50)
+            gallery.collectionFilter = "edge"
+            tryVerify(function() { return gallery.filteredSkins.length === 3 }, 1500)
+            gallery.collectionFilter = "all"
+            gallery.query = "Cosmic Red"
+            tryVerify(function() { return gallery.filteredSkins.length === 1 }, 1500)
+            compare(gallery.filteredSkins[0].key, "cosmic-red")
+            gallery.close()
 
             // Switch across all 9 pages cleanly without errors
             const routes = ["overview", "lighting", "triggers", "audio", "haptics", "input", "profiles", "diagnostics", "preferences"]

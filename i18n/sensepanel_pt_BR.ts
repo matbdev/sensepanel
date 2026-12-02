@@ -13,5 +13,17 @@
     <message><source>Perfis</source><translation>Perfis</translation></message>
     <message><source>Diagnóstico</source><translation>Diagnóstico</translation></message>
     <message><source>Preferências</source><translation>Preferências</translation></message>
+    <message><source>White</source><translation>Branco</translation></message>
+    <message><source>Todos</source><translation>Todos</translation></message>
+    <message><source>Clássicos</source><translation>Clássicos</translation></message>
+    <message><source>Edições limitadas</source><translation>Edições limitadas</translation></message>
+    <message><source>Anunciados</source><translation>Anunciados</translation></message>
+    <message><source>Buscar controle…</source><translation>Buscar controle…</translation></message>
+    <message><source>Buscar controle</source><translation>Buscar controle</translation></message>
+    <message><source>Filtrar coleção</source><translation>Filtrar coleção</translation></message>
+    <message><source>%1 modelos</source><translation>%1 modelos</translation></message>
+    <message><source>Edições anunciadas, ainda não lançadas</source><translation>Edições anunciadas, ainda não lançadas</translation></message>
+    <message><source>Anunciado</source><translation>Anunciado</translation></message>
+    <message><source>Nenhum modelo encontrado.</source><translation>Nenhum modelo encontrado.</translation></message>
 </context>
 </TS>

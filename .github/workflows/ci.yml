@@ -23,10 +23,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Validate shell scripts and presentation SVG
+      - name: Validate shell scripts and vector assets
         run: |
           for script in scripts/*.sh; do bash -n "$script"; done
-          python3 -c 'import xml.etree.ElementTree as ET; ET.parse("docs/images/sensepanel-hero.svg")'
+          python3 -c 'from pathlib import Path; import xml.etree.ElementTree as ET; paths = list(Path("assets/illustrations/controllers").glob("*.svg")) + list(Path("docs/images").rglob("*.svg")); [ET.parse(path) for path in paths]; print(f"Validated {len(paths)} SVG files")'
 
       - name: Install verified Qt 6 and build dependencies
         run: |

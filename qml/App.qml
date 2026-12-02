@@ -22,17 +22,68 @@ ApplicationWindow {
     property string toastText: ""
     property string toastKind: "info"
     property bool toastVisible: false
+    readonly property alias appearanceGallery: appearanceDialog
     readonly property var controllerSkins: [
-        { key: "black", name: qsTr("Midnight Black") },
-        { key: "white", name: qsTr("Branco") },
-        { key: "chroma-green", name: qsTr("Chroma verde") },
-        { key: "galactic", name: qsTr("Galáctico") },
-        { key: "retro", name: qsTr("Cinza retrô") },
-        { key: "chroma-blue", name: qsTr("Chroma azul") },
-        { key: "starlight", name: qsTr("Azul celeste") },
-        { key: "purple", name: qsTr("Roxo galáctico") },
-        { key: "edge", name: qsTr("Edge") },
-        { key: "camo", name: qsTr("Camuflado") }
+        { key: "black", name: qsTr("Midnight Black"), collection: "standard" },
+        { key: "white", name: qsTr("White"), collection: "standard" },
+        { key: "starlight", name: qsTr("Starlight Blue"), collection: "standard" },
+        { key: "purple", name: qsTr("Galactic Purple"), collection: "standard" },
+        { key: "camo", name: qsTr("Grey Camouflage"), collection: "standard" },
+        { key: "cosmic-red", name: qsTr("Cosmic Red"), collection: "standard" },
+        { key: "nova-pink", name: qsTr("Nova Pink"), collection: "standard" },
+        { key: "ice-blue", name: qsTr("Ice Blue"), collection: "standard" },
+        { key: "volcanic-red", name: qsTr("Volcanic Red"), collection: "deep-earth" },
+        { key: "cobalt-blue", name: qsTr("Cobalt Blue"), collection: "deep-earth" },
+        { key: "sterling-silver", name: qsTr("Sterling Silver"), collection: "deep-earth" },
+        { key: "chroma-green", name: qsTr("Chroma Teal"), collection: "chroma" },
+        { key: "chroma-blue", name: qsTr("Chroma Indigo"), collection: "chroma" },
+        { key: "chroma-pearl", name: qsTr("Chroma Pearl"), collection: "chroma" },
+        { key: "techno-red", name: qsTr("Techno Red"), collection: "hyperpop" },
+        { key: "remix-green", name: qsTr("Remix Green"), collection: "hyperpop" },
+        { key: "rhythm-blue", name: qsTr("Rhythm Blue"), collection: "hyperpop" },
+        { key: "edge", name: qsTr("DualSense Edge · White"), collection: "edge" },
+        { key: "edge-black", name: qsTr("DualSense Edge · Midnight Black"), collection: "edge" },
+        { key: "edge-retro", name: qsTr("DualSense Edge · 30th Anniversary"), collection: "edge" },
+        { key: "galactic", name: qsTr("Grand Theft Auto VI · Black"), collection: "limited" },
+        { key: "retro", name: qsTr("30th Anniversary"), collection: "limited" },
+        { key: "gow-ragnarok", name: qsTr("God of War Ragnarök"), collection: "limited" },
+        { key: "hogwarts", name: qsTr("Hogwarts Legacy"), collection: "limited" },
+        { key: "lebron", name: qsTr("LeBron James"), collection: "limited" },
+        { key: "ffxvi", name: qsTr("Final Fantasy XVI"), collection: "limited" },
+        { key: "spider-man-2", name: qsTr("Marvel's Spider-Man 2"), collection: "limited" },
+        { key: "concord", name: qsTr("Concord"), collection: "limited" },
+        { key: "astro-bot", name: qsTr("Astro Bot"), collection: "limited" },
+        { key: "astro-bot-joyful", name: qsTr("Astro Bot Joyful"), collection: "limited" },
+        { key: "fortnite", name: qsTr("Fortnite"), collection: "limited" },
+        { key: "helldivers-2", name: qsTr("Helldivers 2"), collection: "limited" },
+        { key: "monster-hunter-wilds", name: qsTr("Monster Hunter Wilds"), collection: "limited" },
+        { key: "last-of-us", name: qsTr("The Last of Us"), collection: "limited" },
+        { key: "death-stranding-2", name: qsTr("Death Stranding 2: On the Beach"), collection: "limited" },
+        { key: "ghost-yotei-gold", name: qsTr("Ghost of Yōtei · Gold"), collection: "limited" },
+        { key: "ghost-yotei-black", name: qsTr("Ghost of Yōtei · Black"), collection: "limited" },
+        { key: "gow-20", name: qsTr("God of War · 20th Anniversary"), collection: "limited" },
+        { key: "icon-blue", name: qsTr("Icon Blue"), collection: "limited" },
+        { key: "genshin", name: qsTr("Genshin Impact"), collection: "limited" },
+        { key: "marathon", name: qsTr("Marathon"), collection: "limited" },
+        { key: "007-first-light", name: qsTr("007 First Light"), collection: "limited" },
+        { key: "wolverine-yellow", name: qsTr("Marvel's Wolverine · Battle Yellow"), collection: "limited" },
+        { key: "wolverine-adamantium", name: qsTr("Marvel's Wolverine · Adamantium"), collection: "limited" },
+        { key: "gta-vi-white", name: qsTr("Grand Theft Auto VI · White"), collection: "limited" },
+        { key: "lisa", name: qsTr("LISA"), collection: "limited" },
+        { key: "gran-turismo", name: qsTr("Gran Turismo · 30th Anniversary"), collection: "upcoming" },
+        { key: "prism-orange", name: qsTr("Prism · Flare Orange"), collection: "upcoming" },
+        { key: "prism-green", name: qsTr("Prism · Emerald Green"), collection: "upcoming" },
+        { key: "prism-gray", name: qsTr("Prism · Graphite Gray"), collection: "upcoming" }
+    ]
+    readonly property var skinCollections: [
+        { key: "all", name: qsTr("Todos") },
+        { key: "standard", name: qsTr("Clássicos") },
+        { key: "deep-earth", name: "Deep Earth" },
+        { key: "chroma", name: "Chroma" },
+        { key: "hyperpop", name: "Hyperpop" },
+        { key: "edge", name: "DualSense Edge" },
+        { key: "limited", name: qsTr("Edições limitadas") },
+        { key: "upcoming", name: qsTr("Anunciados") }
     ]
     readonly property string selectedSkinName: {
         for (let i = 0; i < controllerSkins.length; ++i) {
@@ -115,11 +166,18 @@ ApplicationWindow {
     Dialog {
         id: appearanceDialog
         objectName: "controllerAppearanceDialog"
+        property string collectionFilter: "all"
+        property string query: ""
+        readonly property var filteredSkins: root.controllerSkins.filter(function(skin) {
+            return (collectionFilter === "all" || skin.collection === collectionFilter)
+                && (query.trim() === "" || skin.name.toLowerCase().indexOf(query.trim().toLowerCase()) >= 0)
+        })
+        onOpened: { query = ""; skinSearch.clear(); collectionFilter = "all"; collectionPicker.currentIndex = 0; skinGrid.positionViewAtBeginning() }
         modal: true
         focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-        width: Math.min(root.width - 48, 780)
-        height: Math.min(root.height - 44, 490)
+        width: Math.min(root.width - 48, 920)
+        height: Math.min(root.height - 44, 650)
         x: Math.round((root.width - width) / 2)
         y: Math.round((root.height - height) / 2)
         padding: 20
@@ -158,63 +216,125 @@ ApplicationWindow {
                 onClicked: appearanceDialog.close()
             }
         }
-        contentItem: ScrollView {
-            clip: true
-            contentWidth: availableWidth
-            GridLayout {
-                width: parent.width
-                columns: width >= 650 ? 5 : (width >= 460 ? 4 : 3)
-                rowSpacing: 10
-                columnSpacing: 10
-                Repeater {
-                    model: root.controllerSkins
-                    delegate: Button {
-                        id: skinTile
-                        required property var modelData
-                        readonly property bool selected: root.appController.settings.controllerSkin === modelData.key
-                        objectName: "skinTile-" + modelData.key
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 120
-                        Layout.preferredHeight: 151
-                        Layout.minimumWidth: 90
-                        padding: 8
-                        focusPolicy: Qt.StrongFocus
-                        Accessible.name: modelData.name
-                        Accessible.description: selected ? qsTr("Selecionado") : ""
-                        onClicked: root.appController.settings.controllerSkin = modelData.key
-                        background: Rectangle {
-                            radius: Theme.radiusSurface
-                            color: skinTile.selected ? Theme.accentSoft : (skinTile.hovered ? Theme.surfaceHover : Theme.surfaceRaised)
-                            border.color: skinTile.selected || skinTile.visualFocus ? Theme.accent : Theme.borderSubtle
-                            border.width: skinTile.selected || skinTile.visualFocus ? 2 : 1
+        contentItem: ColumnLayout {
+            spacing: Theme.s12
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Theme.s8
+                TextField {
+                    id: skinSearch
+                    objectName: "skinSearch"
+                    Layout.fillWidth: true
+                    implicitHeight: 38
+                    placeholderText: qsTr("Buscar controle…")
+                    text: appearanceDialog.query
+                    onTextEdited: { appearanceDialog.query = text; skinGrid.positionViewAtBeginning() }
+                    Accessible.name: qsTr("Buscar controle")
+                    color: Theme.text
+                    placeholderTextColor: Theme.textMuted
+                    background: Rectangle {
+                        radius: Theme.radiusControl
+                        color: Theme.surfaceRaised
+                        border.color: skinSearch.activeFocus ? Theme.accent : Theme.border
+                    }
+                }
+                SenseComboBox {
+                    id: collectionPicker
+                    objectName: "skinCollectionPicker"
+                    implicitWidth: 178
+                    implicitHeight: 38
+                    model: root.skinCollections
+                    textRole: "name"
+                    valueRole: "key"
+                    Accessible.name: qsTr("Filtrar coleção")
+                    onActivated: function(idx) { appearanceDialog.collectionFilter = valueAt(idx); skinGrid.positionViewAtBeginning() }
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Label {
+                    Layout.fillWidth: true
+                    text: qsTr("%1 modelos").arg(appearanceDialog.filteredSkins.length)
+                    color: Theme.textMuted
+                    font.pixelSize: Theme.fontSmall
+                }
+                Label {
+                    visible: appearanceDialog.collectionFilter === "upcoming"
+                    text: qsTr("Edições anunciadas, ainda não lançadas")
+                    color: Theme.textMuted
+                    font.pixelSize: Theme.fontSmall
+                }
+            }
+            GridView {
+                id: skinGrid
+                objectName: "skinGrid"
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                model: appearanceDialog.filteredSkins
+                readonly property int columns: Math.max(3, Math.min(5, Math.floor(width / 150)))
+                cellWidth: Math.floor((width - 8) / columns)
+                cellHeight: 158
+                cacheBuffer: 160
+                boundsBehavior: Flickable.StopAtBounds
+                ScrollBar.vertical: ScrollBar {}
+                delegate: Button {
+                    id: skinTile
+                    required property var modelData
+                    readonly property bool selected: root.appController.settings.controllerSkin === modelData.key
+                    objectName: "skinTile-" + modelData.key
+                    width: Math.max(0, skinGrid.cellWidth - 8)
+                    height: skinGrid.cellHeight - 8
+                    padding: 8
+                    focusPolicy: Qt.StrongFocus
+                    Accessible.name: modelData.name
+                    Accessible.description: selected ? qsTr("Selecionado") : ""
+                    ToolTip.visible: hovered
+                    ToolTip.text: modelData.name
+                    onClicked: root.appController.settings.controllerSkin = modelData.key
+                    background: Rectangle {
+                        radius: Theme.radiusSurface
+                        color: skinTile.selected ? Theme.accentSoft : (skinTile.hovered ? Theme.surfaceHover : Theme.surfaceRaised)
+                        border.color: skinTile.selected || skinTile.visualFocus ? Theme.accent : Theme.borderSubtle
+                        border.width: skinTile.selected || skinTile.visualFocus ? 2 : 1
+                    }
+                    contentItem: ColumnLayout {
+                        spacing: 2
+                        ControllerPreview {
+                            Layout.fillWidth: true
+                            skin: skinTile.modelData.key
+                            previewHeight: 86
+                            maxPreviewWidth: 150
                         }
-                        contentItem: ColumnLayout {
-                            spacing: 3
-                            ControllerPreview {
-                                Layout.fillWidth: true
-                                skin: skinTile.modelData.key
-                                previewHeight: 95
-                                maxPreviewWidth: 140
-                            }
-                            Label {
-                                Layout.fillWidth: true
-                                text: skinTile.modelData.name
-                                font.pixelSize: Theme.fontSmall
-                                color: skinTile.selected ? Theme.accent : Theme.text
-                                font.weight: skinTile.selected ? Font.DemiBold : Font.Normal
-                                horizontalAlignment: Text.AlignHCenter
-                                elide: Text.ElideRight
-                            }
-                            Label {
-                                Layout.fillWidth: true
-                                text: skinTile.selected ? qsTr("Selecionado") : " "
-                                font.pixelSize: 10
-                                color: Theme.accent
-                                horizontalAlignment: Text.AlignHCenter
-                            }
+                        Label {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 32
+                            text: skinTile.modelData.name
+                            font.pixelSize: Theme.fontSmall
+                            color: skinTile.selected ? Theme.accent : Theme.text
+                            font.weight: skinTile.selected ? Font.DemiBold : Font.Normal
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            wrapMode: Text.WordWrap
+                            maximumLineCount: 2
+                            elide: Text.ElideRight
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            text: skinTile.selected ? qsTr("Selecionado") : (skinTile.modelData.collection === "upcoming" ? qsTr("Anunciado") : " ")
+                            font.pixelSize: 10
+                            color: skinTile.selected ? Theme.accent : Theme.textMuted
+                            horizontalAlignment: Text.AlignHCenter
                         }
                     }
                 }
+            }
+            Label {
+                visible: appearanceDialog.filteredSkins.length === 0
+                Layout.fillWidth: true
+                text: qsTr("Nenhum modelo encontrado.")
+                horizontalAlignment: Text.AlignHCenter
+                color: Theme.textMuted
             }
         }
     }
