@@ -27,7 +27,7 @@ private slots:
             opts.enableTray = false;
             opts.enablePlatformDaemons = false;
             opts.storageOverrideDir = dir.path();
-            opts.explicitCliOverride = QStringLiteral("/nonexistent/sensepanel-missing-cli");
+            opts.explicitCliOverride = dir.filePath(QStringLiteral("dualsensectl"));
 
             AppController ctrl(opts);
             QVERIFY(!ctrl.demoMode());
@@ -35,6 +35,11 @@ private slots:
             ctrl.startInitialDiscovery();
             QTRY_VERIFY_WITH_TIMEOUT(!ctrl.initialLoading(), 1000);
             QVERIFY(!ctrl.hasSelectedDevice());
+
+            // Explicit refresh must find a CLI installed after the first launch.
+            QVERIFY(QFile::copy(QStringLiteral(SENSEPANEL_FAKE_CLI_PATH), opts.explicitCliOverride));
+            ctrl.rescanDevices();
+            QTRY_VERIFY_WITH_TIMEOUT(ctrl.cliAvailable() && ctrl.hasSelectedDevice(), 2000);
         }
 
         // 2. Real mode with test-owned fake_dualsensectl discovers devices cleanly

@@ -169,6 +169,7 @@ public:
     // QML invokable actions (strongly typed, no arbitrary command bridge!)
     Q_INVOKABLE void startInitialDiscovery();
     Q_INVOKABLE void refreshDevices();
+    Q_INVOKABLE void rescanDevices();
     Q_INVOKABLE void selectDevice(const QString& stableId);
     Q_INVOKABLE void refreshSelectedDeviceInfo();
     Q_INVOKABLE void powerOffSelectedBluetooth(bool explicitConfirmed);

@@ -68,7 +68,7 @@ ScrollView {
         EmptyDeviceState {
             visible: !controller.hasSelectedDevice
             cliMissing: !controller.cliAvailable
-            onRefreshClicked: controller.refreshDevices()
+            onRefreshClicked: controller.rescanDevices()
             onOpenDiagnosticsClicked: page.navigateTo("diagnostics")
             onEnableDemoClicked: controller.demoMode = true
         }

@@ -119,7 +119,7 @@ AppController::AppController(const Options& opts, QObject* parent)
     m_tray.initialize(opts.enableTray);
     connect(&m_tray, &TrayController::availabilityChanged, this, &AppController::platformChanged);
     connect(&m_tray, &TrayController::openWindowRequested, this, &AppController::openMainWindowRequested);
-    connect(&m_tray, &TrayController::refreshRequested, this, &AppController::refreshDevices);
+    connect(&m_tray, &TrayController::refreshRequested, this, &AppController::rescanDevices);
     connect(&m_tray, &TrayController::selectDeviceRequested, this, &AppController::selectDevice);
     connect(&m_tray, &TrayController::powerOffBtRequested, this, &AppController::showPowerOffConfirmRequested);
     connect(&m_tray, &TrayController::quitRequested, this, &AppController::quitApplicationRequested);
@@ -357,6 +357,11 @@ void AppController::schedulePolling() {
     const int effectiveMs = activeClient()->recommendedBackoffMs(baseMs);
     m_listPollTimer.start(qMax(4000, effectiveMs));
     m_batteryPollTimer.start(effectiveMs);
+}
+
+void AppController::rescanDevices() {
+    if (!m_demoMode && !cliAvailable()) resolveAndProbeRealCli();
+    refreshDevices();
 }
 
 void AppController::refreshDevices() {

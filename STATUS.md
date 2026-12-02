@@ -79,7 +79,7 @@ Estado atual: **Fases 0 a 8 concluídas** na branch `feat/sensepanel-desktop` (`
 ## Known issues and pending physical validation
 - **Validação física (T13) pendente**: nenhum comando foi enviado a controle DualSense físico nesta execução automatizada. Validar manualmente conforme checklist em `README.md` (USB/BT, bateria real, direção dos 5 LEDs, `led-brightness 0–2`, efeitos de gatilho em força baixa, áudio USB/BT, SDL2 input/rumble, convivência com Steam e applet de tray no COSMIC).
 - `desktop-file-validate` emitiu aviso informativo (*hint*) sobre múltiplas categorias principais (`Utility;Game;`), conforme especificado em `docs/LINUX_INTEGRATION.md`, saindo com código `0`.
-- `LICENSE` permanece pendente de escolha formal do proprietário do repositório antes de publicação pública.
+- A escolha de licença que estava pendente na versão 1.0 foi concluída na versão 1.1.1 (MIT).
 
 
 ## 1.0.1 — controller artwork and lighting reliability
@@ -115,3 +115,10 @@ Estado atual: **Fases 0 a 8 concluídas** na branch `feat/sensepanel-desktop` (`
 - Reorganized navigation, device context, overview, audio, lighting and preferences. Captured demo renders at 1180×780 and 850×580 in dark and light. No physical controller or live COSMIC notification delivery was tested.
 - Debian 13 / Qt 6.8.2: release build and all eight CTest targets passed. QML covers keyboard threshold editing, disabled physical cutoff and rendered controller skins. Fake CLI integration covers polling both controllers. The SVG image plugin is a separate dependency on Debian 13.
 - Installed with scripts/install.sh into a temporary prefix containing a space, validated the desktop entry, verified the installed version and generated DEB and TGZ with CPack. On COSMIC the remaining physical test is documented in docs/DUALSENSECTL.md.
+
+## 1.1.1 — stable distribution and first connection
+
+- Owner approved MIT for original code. LICENSE is installed with the application, and the third-party notices identify the controller artwork, dependencies and screenshot.
+- Added stable and development update channels. A local Git fixture with different main and tagged revisions exercised both channels, including unavailable and prerelease tags.
+- Built the release with Qt 6.8.2 on Debian 13. All eight CTest targets passed, including detecting a CLI installed after startup. Captured the overview from the real executable in isolated demo mode at 1180×780.
+- CPack generated the DEB and TGZ. The main release job installs the Ubuntu package in a clean container, runs demo mode, attaches both packages and SHA256SUMS, and downloads the published assets for verification. Physical controller/COSMIC validation remains pending.

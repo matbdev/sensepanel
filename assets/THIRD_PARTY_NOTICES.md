@@ -1,9 +1,7 @@
 # Third-Party Notices & Asset Attribution
 
 ## Original Project Assets
-All SVG icons, application emblem (`assets/icons/sensepanel.svg`), monochrome UI icons (`assets/icons/*.svg`), and the geometric DualSense-compatible controller schematic (`assets/illustrations/controller-schematic.svg`) were created originally for SensePanel. They do not contain Sony or PlayStation trademarks, logos, or copyrighted artwork.
-
-The project license is provisional (recommended: MIT for original SensePanel source code) and remains pending final approval by the repository owner prior to public distribution.
+The original SensePanel code and artwork are licensed under MIT (see LICENSE). The app emblem is in `assets/icons`, the controller illustrations and stick artwork are in `assets/illustrations`, and the interface glyphs are drawn by the QML components. The README screenshot shows the running application in demo mode. Product names and marks belong to their respective owners.
 
 ## Runtime & Build Dependencies (Not Bundled)
 SensePanel links dynamically against system-installed libraries and invokes an external CLI utility separately:

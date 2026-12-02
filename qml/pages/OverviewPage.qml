@@ -122,8 +122,7 @@ ScrollView {
         EmptyDeviceState {
             visible: !controller.initialLoading && (!controller.cliAvailable || !controller.hasSelectedDevice)
             cliMissing: !controller.cliAvailable
-            detailText: !controller.cliAvailable ? controller.cliStatusMessage : ""
-            onRefreshClicked: controller.refreshDevices()
+            onRefreshClicked: controller.rescanDevices()
             onOpenDiagnosticsClicked: page.navigateTo("diagnostics")
             onEnableDemoClicked: controller.demoMode = true
         }
@@ -148,7 +147,10 @@ ScrollView {
                    : (dev.accessState === "permission-denied"
                       ? qsTr("Permissão HID insuficiente")
                       : qsTr("Serial do dispositivo indisponível"))
-            message: dev.lastError || qsTr("Escritas estão bloqueadas por segurança até a situação ser resolvida.")
+            message: dev.ambiguous ? qsTr("Desconecte o cabo ou o Bluetooth para deixar apenas uma conexão ativa e atualize a lista.")
+                     : dev.accessState === "permission-denied"
+                       ? qsTr("Abra as instruções de permissões HID em Diagnóstico. Depois de corrigir o acesso, reconecte o controle e clique em Atualizar.")
+                       : qsTr("Reconecte o controle e atualize a lista para tentar ler o serial.")
             actionText: qsTr("Diagnóstico")
             onActionTriggered: page.navigateTo("diagnostics")
         }
@@ -268,10 +270,17 @@ ScrollView {
                         spacing: Theme.s8
 
                         SenseButton {
+                            text: qsTr("Escolher cor da luz")
+                            variant: "primary"
+                            iconName: "lighting"
+                            enabled: !!dev.canWrite && !controller.cliReadOnlyFallback
+                            onClicked: page.navigateTo("lighting")
+                        }
+                        SenseButton {
                             text: qsTr("Atualizar dispositivos")
                             variant: "secondary"
                             iconName: "refresh"
-                            onClicked: controller.refreshDevices()
+                            onClicked: controller.rescanDevices()
                         }
                         SenseButton {
                             text: qsTr("Desligar gatilhos")

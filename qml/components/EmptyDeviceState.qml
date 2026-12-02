@@ -7,7 +7,6 @@ Rectangle {
     id: root
     property bool cliMissing: false
     property bool permissionDenied: false
-    property string detailText: ""
     signal refreshClicked()
     signal openDiagnosticsClicked()
     signal enableDemoClicked()
@@ -45,13 +44,11 @@ Rectangle {
         }
 
         Label {
-            text: root.detailText !== ""
-                  ? root.detailText
-                  : (root.cliMissing
-                     ? qsTr("Instale o dualsensectl separadamente em /usr/bin ou /usr/local/bin (ou selecione o caminho absoluto em Diagnóstico). O SensePanel nunca baixa ou executa scripts automaticamente.")
-                     : (root.permissionDenied
-                        ? qsTr("O dispositivo foi listado, mas o acesso ao dispositivo hidraw foi recusado. Consulte Diagnóstico para instruções seguras de udev com uaccess.")
-                        : qsTr("Conecte seu controle via cabo USB de dados ou Bluetooth já pareado, depois clique em Atualizar. Sem hardware no momento? Você pode explorar o Modo Demonstração isolado.")))
+            text: root.cliMissing
+                  ? qsTr("Instale o dualsensectl e clique em Atualizar. Se já estiver instalado em outro caminho, selecione o executável em Diagnóstico.")
+                  : (root.permissionDenied
+                     ? qsTr("Confira as permissões de acesso ao controle em Diagnóstico e reconecte o cabo.")
+                     : qsTr("Conecte o controle com um cabo USB de dados ou pelo Bluetooth e clique em Atualizar."))
             font.pixelSize: Theme.fontBody
             color: Theme.textMuted
             wrapMode: Text.WordWrap
@@ -64,8 +61,14 @@ Rectangle {
             spacing: Theme.s12
 
             SenseButton {
-                text: qsTr("Atualizar")
+                visible: root.cliMissing
+                text: qsTr("Como instalar o dualsensectl")
                 variant: "primary"
+                onClicked: Qt.openUrlExternally("https://github.com/nowrep/dualsensectl#installation")
+            }
+            SenseButton {
+                text: qsTr("Atualizar")
+                variant: root.cliMissing ? "secondary" : "primary"
                 iconName: "refresh"
                 onClicked: root.refreshClicked()
             }

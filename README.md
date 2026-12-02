@@ -1,14 +1,21 @@
 # SensePanel
 
-**SensePanel** é um utilitário desktop Linux nativo (Qt 6, C++20, QML) para administrar controles **DualSense** e **DualSense Edge** via USB e Bluetooth sem abrir o Steam, projetado com prioridade para **Pop!_OS com COSMIC (Wayland)** e compatível com distribuições Linux baseadas em Ubuntu/Debian.
+Ajuste a iluminação, os gatilhos, o microfone e a vibração do seu DualSense no Linux. Acompanhe a bateria de cada controle e receba um aviso quando for hora de desconectar o cabo.
 
-> **Aviso de marca e independência**: "PlayStation", "PS5", "DualSense" e "DualSense Edge" são marcas registradas da Sony Interactive Entertainment Inc. O SensePanel é um projeto independente e não possui vínculo, patrocínio ou afiliação com a Sony. O nome *SensePanel* é provisório.
+**[Baixar SensePanel para Pop!_OS ou Ubuntu 24.04 (AMD64)](https://github.com/matbdev/sensepanel/releases/latest)**
 
-## O que o SensePanel faz (e o que não faz)
+![Visão geral do SensePanel com um DualSense simulado, a estimativa de bateria e as ações do controle](docs/images/overview.png)
 
-### Recursos implementados (v1.0.0)
+## Primeira conexão
+
+1. Baixe o arquivo `.deb` da release. Na pasta do download, instale com `sudo apt install ./sensepanel_1.1.1_amd64.deb` (ajuste o nome para a versão baixada).
+2. Para usar um controle físico, instale o [dualsensectl](#dualsensectl) e conecte o controle por cabo USB de dados ou Bluetooth. Para explorar sem controle, abra o SensePanel e escolha **Ativar Modo Demonstração**.
+3. Clique em **Atualizar**, selecione seu controle na barra superior e abra **Escolher cor da luz**. A mudança de cor é enviada quando você edita. Se faltar acesso ao controle, abra **Diagnóstico** na própria tela.
+
+## Recursos
+
 - **Visão geral e seleção multi-controle**: descoberta USB e Bluetooth via `dualsensectl -l`, identificação estável por serial + transporte, bloqueio automático de escritas quando o mesmo serial aparece simultaneamente em USB e Bluetooth (ambiguidade) ou quando o serial é `???`, telemetria de bateria estimada (com timestamp e indicação de leitura desatualizada), firmware (`info`) e desligamento Bluetooth com confirmação explícita.
-- **Iluminação**: ligar/desligar barra de luz, cor RGB + código `#RRGGBB`, brilho escalonado (0–255), amostras locais, 5 LEDs auxiliares de jogador (padrões 0–7 com prévia das 5 posições físicas e opção `instant`), nível numérico de brilho auxiliar (0–2), aplicação manual padrão e prévia ao vivo opt-in com debounce.
+- **Iluminação**: ligar/desligar barra de luz, cor RGB + código `#RRGGBB`, brilho escalonado (0–255), amostras locais, 5 LEDs auxiliares de jogador (padrões 0–7 com prévia das 5 posições físicas e opção `instant`), nível numérico de brilho auxiliar (0–2), envio automático após edições explícitas.
 - **Gatilhos adaptativos (L2 / R2)**: todos os modos tipados (`off`, `feedback`, `weapon`, `bow`, `galloping`, `machine`, `vibration`, `feedback-raw`, `vibration-raw`), validação imediata de desigualdades entre campos (`stop > start`, `second > first`), gráfico esquemático de 10 zonas, editor numérico por 10 zonas, atalhos para desativar cada lado/ambos e painel **Expert Raw** recolhido com aviso e confirmação por operação (nunca salvo em perfis nem autoaplicado).
 - **Áudio e Hápticos**: controles HID de microfone (`on/off`, `microphone-led`, `microphone-mode`, `microphone-volume`), roteamento de saída (`internal`, `headphone`, `monoheadphone` quando verificado em `0.7.0`, `both`), volume combinado, atenuação em par (`attenuation RUMBLE TRIGGER`, 0–7) e teste curto de baixa amplitude via SDL2 (<= 600 ms) com botão imediato de interrupção.
 - **Teste de entrada (SDL2)**: visualização ao vivo de botões, analógicos (com anel visual de deadzone 0–30% apenas de exibição), gatilhos L2/R2, touchpad e giroscópio opt-in quando expostos pelo backend. Só captura enquanto a página está aberta e nunca registra logs de entrada.
@@ -27,7 +34,7 @@ O aviso de carga dispara uma vez por ciclo. A reconexão e a reinicialização d
 
 ## Dependências
 
-### 1. Utilitário externo `dualsensectl` (instalado separadamente)
+### dualsensectl
 O SensePanel **não incorpora nem instala automaticamente** o `dualsensectl` (licença GPL-2.0). Ele procura o executável em `/usr/bin/dualsensectl` ou `/usr/local/bin/dualsensectl` (ou em caminho absoluto validado manualmente em *Diagnóstico*).
 
 Caso sua distribuição não possua pacote pronto, compile manualmente a partir de um commit revisado de `nowrep/dualsensectl` (referência verificada: `0.7.0`):
@@ -60,29 +67,25 @@ sudo apt update && sudo apt install -y \
 ```
 *(Em `fish`, os mesmos comandos podem ser colados em uma única linha ou via `bash -c '...'`.)*
 
-## Instalar e atualizar no Pop!_OS
+## Atualizações
 
-Para instalar o pacote pronto, abra **Actions → SensePanel CI**, selecione uma execução bem-sucedida da `main` e baixe **sensepanel-ubuntu-24.04-amd64** na seção **Artifacts**. Extraia o ZIP e, na pasta que contém o pacote, execute:
+**Instalação por pacote.** Baixe o novo `.deb` na [última release](https://github.com/matbdev/sensepanel/releases/latest), feche a instância anterior (inclusive na bandeja) e instale com `sudo apt install ./nome-do-pacote.deb`. Os perfis e preferências permanecem no diretório do usuário. Para conferir os downloads, salve o pacote e `SHA256SUMS` na mesma pasta e execute `sha256sum --ignore-missing -c SHA256SUMS`.
 
-```bash
-sudo apt install ./sensepanel_1.1.0_amd64.deb
-```
-
-Para compilar e instalar no seu diretório de usuário, com as dependências acima instaladas, execute:
+**Instalação pelo código-fonte.** Instale as dependências de compilação acima e o GitHub CLI (`gh`). Para repositórios privados, autentique-se antes com `gh auth login`. Use um clone com acesso de leitura ao remoto `origin`:
 
 ```bash
 git clone https://github.com/matbdev/sensepanel.git
 cd sensepanel
-./scripts/install.sh
-```
-
-O script compila, roda os testes e instala para o usuário em `~/.local`. Feche a versão anterior (inclusive na bandeja) e abra **SensePanel** no menu do COSMIC ou execute `~/.local/bin/sensepanel`. Para instalar as próximas versões da `main`, rode dentro do clone:
-
-```bash
 ./scripts/install.sh --update
 ```
 
-A atualização usa uma cópia temporária da `main` do remoto `origin` e mantém os perfis e preferências locais. O instalador requer as dependências de compilação e não instala o `dualsensectl`.
+O script consulta a release estável, busca a tag exata, compila, roda os testes e instala em `~/.local`. Nas próximas atualizações, repita apenas o último comando. Para abrir o aplicativo use o menu do sistema ou `~/.local/bin/sensepanel`.
+
+| Comando dentro do clone | Versão instalada |
+|---|---|
+| `./scripts/install.sh --update` | Última release estável publicada |
+| `./scripts/install.sh --main` | Estado atual da branch de desenvolvimento `main` |
+| `./scripts/install.sh` | Cópia local, incluindo suas próprias edições |
 
 ## Compilação, execução e testes
 
@@ -137,7 +140,7 @@ sha256sum dist/sensepanel*
 
 Para instalar o `.deb` localmente em ambiente aprovado ou descartável:
 ```bash
-sudo apt install ./dist/sensepanel_1.1.0_amd64.deb
+sudo apt install ./dist/sensepanel_1.1.1_amd64.deb
 # Desinstalação:
 sudo apt remove sensepanel
 ```
@@ -177,23 +180,7 @@ Antes de considerar suporte completo em hardware real, registre versão do Pop!_
 - **Flags compartilhadas de áudio**: `microphone-mode` e `speaker` compartilham bits no relatório HID do DualSense e podem sobrescrever uma à outra.
 - **Steam e jogos**: o Steam Input ou jogos ativos podem sobrescrever configurações do controle após o envio pelo SensePanel.
 - **Bandeja no COSMIC**: a exposição de `StatusNotifierItem` depende dos applets ativos no painel COSMIC; se indisponível, o SensePanel mantém a janela acessível e desabilita *Minimizar para a bandeja*.
-- **Licença do projeto**: provisória (recomendada MIT para o código original do SensePanel; consulte [assets/THIRD_PARTY_NOTICES.md](assets/THIRD_PARTY_NOTICES.md)).
 
+## Licença
 
-### Upgrade an existing DEB installation
-
-From an up-to-date checkout on your development branch (based on the latest main), close SensePanel and run:
-
-```bash
-cmake --preset release
-cmake --build --preset release
-ctest --preset release --output-on-failure
-cpack --config build/release/CPackConfig.cmake -G DEB
-sudo apt install ./dist/sensepanel_1.0.4_amd64.deb
-````
-
-If the physical lightbar does not follow the preview, close Steam and other controller managers and test the installed CLI directly with `dualsensectl lightbar off` followed by `dualsensectl lightbar 255 0 0 255` and `dualsensectl player-leds 3 instant` (with exactly one controller connected). If those commands do not change the controller, the issue is below SensePanel; inspect CLI version, permissions and diagnostics instead of running the application as root.
-
-Choose a controller appearance using the controller thumbnail in the global toolbar, or Preferences → Controller appearance. This is a local visual setting and does not change the hardware or its RGB color.
-
-Routine lighting, typed trigger, audio and vibration settings are sent automatically after explicit edits. Profile activation and expert raw trigger commands remain deliberate actions. A successful CLI write is not hardware readback.
+O código original do SensePanel usa a [licença MIT](LICENSE). Os créditos e as licenças das dependências estão nos [avisos de terceiros](assets/THIRD_PARTY_NOTICES.md). SensePanel é um projeto independente, sem afiliação com a Sony.
