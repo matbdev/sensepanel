@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 
 project(SensePanel
-    VERSION 1.0.4
+    VERSION 1.1.0
     DESCRIPTION "Linux desktop utility for DualSense and DualSense Edge controllers"
     LANGUAGES CXX
 )
@@ -159,6 +159,7 @@ set(SENSEPANEL_QML_FILES
     qml/components/SenseSwitch.qml
     qml/components/StatusChip.qml
     qml/components/InlineNotice.qml
+    qml/components/BatteryAlertControl.qml
     qml/components/BatteryIndicator.qml
     qml/components/SettingsRow.qml
     qml/components/SliderSpinRow.qml
@@ -242,7 +243,7 @@ set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "amd64")
 set(CPACK_DEBIAN_PACKAGE_SECTION "utils")
 set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
-set(CPACK_DEBIAN_PACKAGE_DEPENDS "qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-layouts, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtquick-dialogs, qml6-module-qtquick-shapes")
+set(CPACK_DEBIAN_PACKAGE_DEPENDS "qt6-svg-plugins | libqt6svg6 (<< 6.8), qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-layouts, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtquick-dialogs, qml6-module-qtquick-shapes")
 set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "qt6-wayland")
 set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
 set(CPACK_PACKAGE_DIRECTORY "${CMAKE_SOURCE_DIR}/dist")

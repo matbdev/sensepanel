@@ -41,6 +41,8 @@ Item {
             return "M 7 7 L 17 17 L 12 21 L 12 3 L 17 7 L 7 17"
         case "usb":
             return "M 12 3 L 12 18 M 9 6 L 12 3 L 15 6 M 12 14 L 7 11 L 7 9 M 12 13 L 17 10 L 17 8 M 10 19 A 2 2 0 1 0 14 19"
+        case "battery":
+            return "M 3 7 L 18 7 L 18 17 L 3 17 Z M 21 10 L 21 14"
         case "bolt":
             return "M 13 2 L 5 13 L 11 13 L 10 22 L 19 11 L 13 11 Z"
         case "warning":

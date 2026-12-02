@@ -108,3 +108,10 @@ Estado atual: **Fases 0 a 8 concluídas** na branch `feat/sensepanel-desktop` (`
 
 - Remove routine Apply buttons for lighting, audio volume, haptics and typed trigger effects. Explicit edits dispatch automatically with bounded debounce and target/session guards. Opening pages or selecting a target does not write. Profiles retain an explicit Use profile action; expert raw effects retain confirmation.
 - Improve layout hierarchy, RGB sliders, color preview and intensity semantics. Add QML regression exercising automatic volume, attenuation and trigger writes. CI of 1.0.3 completed successfully; 1.0.4 CI and hardware tests pending at commit time.
+
+## 1.1.0 — battery alerts, desktop layout and user installation
+
+- Added opt-in charge and low-battery thresholds, per-controller cycle persistence and background reads for identifiable devices with alerts enabled. Verified the charge buckets against the pinned dualsensectl source. No physical cutoff backend is verified for either controller.
+- Reorganized navigation, device context, overview, audio, lighting and preferences. Captured demo renders at 1180×780 and 850×580 in dark and light. No physical controller or live COSMIC notification delivery was tested.
+- Debian 13 / Qt 6.8.2: release build and all eight CTest targets passed. QML covers keyboard threshold editing, disabled physical cutoff and rendered controller skins. Fake CLI integration covers polling both controllers. The SVG image plugin is a separate dependency on Debian 13.
+- Installed with scripts/install.sh into a temporary prefix containing a space, validated the desktop entry, verified the installed version and generated DEB and TGZ with CPack. On COSMIC the remaining physical test is documented in docs/DUALSENSECTL.md.

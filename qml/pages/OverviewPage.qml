@@ -167,33 +167,13 @@ ScrollView {
                 id: heroGrid
                 anchors.fill: parent
                 anchors.margins: 24
-                columns: page.compact ? 1 : 2
+                columns: width >= 610 ? 2 : 1
                 columnSpacing: Theme.s32
                 rowSpacing: Theme.s24
 
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: Theme.s16
-
-                    Flow {
-                        Layout.fillWidth: true
-                        spacing: 8
-                        StatusChip {
-                            text: dev.transport || qsTr("Desconhecido")
-                            kind: "accent"
-                            iconName: dev.isBluetooth ? "bluetooth" : "usb"
-                        }
-                        StatusChip {
-                            text: dev.canWrite ? qsTr("Acessível") : qsTr("Somente leitura")
-                            kind: dev.canWrite ? "success" : "warning"
-                            iconName: dev.canWrite ? "check" : "warning"
-                        }
-                        StatusChip {
-                            visible: !!dev.isDemo
-                            text: qsTr("DEMO")
-                            kind: "demo"
-                        }
-                    }
 
                     ColumnLayout {
                         spacing: 2
@@ -211,6 +191,21 @@ ScrollView {
                         }
                     }
 
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 8
+                        StatusChip {
+                            text: dev.transport || qsTr("Desconhecido")
+                            kind: "accent"
+                            iconName: dev.isBluetooth ? "bluetooth" : "usb"
+                        }
+                        StatusChip {
+                            text: dev.canWrite ? qsTr("Acessível") : qsTr("Somente leitura")
+                            kind: dev.canWrite ? "success" : "warning"
+                            iconName: dev.canWrite ? "check" : "warning"
+                        }
+                    }
+
                     BatteryIndicator {
                         Layout.fillWidth: true
                         percent: dev.batteryPercent !== undefined ? dev.batteryPercent : -1
@@ -222,7 +217,8 @@ ScrollView {
                 }
 
                 ControllerPreview {
-                        skin: controller.settings.controllerSkin
+                    skin: controller.settings.controllerSkin
+                    previewHeight: page.compact ? 170 : 210
                     Layout.fillWidth: true
                     lightbarEnabled: !!controller.desiredLighting.enabled
                     red: controller.desiredLighting.red !== undefined ? controller.desiredLighting.red : 0
@@ -230,7 +226,7 @@ ScrollView {
                     blue: controller.desiredLighting.blue !== undefined ? controller.desiredLighting.blue : 255
                     brightness: controller.desiredLighting.brightness !== undefined ? controller.desiredLighting.brightness : 220
                     playerLedBits: controller.playerLedBitmask(controller.desiredLighting.playerLeds || 0)
-                        playerLedBrightness: controller.desiredLighting.ledBrightness || 0
+                    playerLedBrightness: controller.desiredLighting.ledBrightness || 0
 
                 }
             }
@@ -244,67 +240,7 @@ ScrollView {
             columnSpacing: Theme.s24
             rowSpacing: Theme.s24
 
-            // Group 1: Observed device details
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                implicitHeight: detailsCol.implicitHeight + 40
-                radius: Theme.radiusSurface
-                color: Theme.surface
-                border.width: 1
-                border.color: Theme.border
-
-                ColumnLayout {
-                    id: detailsCol
-                    anchors.fill: parent
-                    anchors.margins: 20
-                    spacing: Theme.s12
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Label {
-                            text: qsTr("Detalhes observados")
-                            font.pixelSize: Theme.fontSection
-                            font.weight: Font.DemiBold
-                            color: Theme.text
-                            Layout.fillWidth: true
-                        }
-                        SenseButton {
-                            text: qsTr("Ler info")
-                            variant: "ghost"
-                            iconName: "refresh"
-                            onClicked: controller.refreshSelectedDeviceInfo()
-                        }
-                    }
-
-                    GridLayout {
-                        Layout.fillWidth: true
-                        columns: 2
-                        columnSpacing: 16
-                        rowSpacing: 8
-
-                        Label { text: qsTr("Transporte"); color: Theme.textMuted; font.pixelSize: Theme.fontSmall }
-                        Label { text: dev.transport || "—"; color: Theme.text; font.pixelSize: Theme.fontBody; font.weight: Font.Medium }
-
-                        Label { text: qsTr("Hardware (info)"); color: Theme.textMuted; font.pixelSize: Theme.fontSmall }
-                        Label { text: dev.hasFirmware && dev.fwHardware ? dev.fwHardware : "—"; color: Theme.text; font.pixelSize: Theme.fontBody }
-
-                        Label { text: qsTr("Versão Firmware"); color: Theme.textMuted; font.pixelSize: Theme.fontSmall }
-                        Label { text: dev.hasFirmware && dev.fwVersion ? dev.fwVersion : "—"; color: Theme.text; font.pixelSize: Theme.fontBody }
-
-                        Label { text: qsTr("Update version"); color: Theme.textMuted; font.pixelSize: Theme.fontSmall }
-                        Label { text: dev.hasFirmware && dev.fwUpdateVersion ? dev.fwUpdateVersion : "—"; color: Theme.text; font.pixelSize: Theme.fontBody }
-
-                        Label { text: qsTr("Build date"); color: Theme.textMuted; font.pixelSize: Theme.fontSmall }
-                        Label { text: dev.hasFirmware && dev.fwBuildDate ? dev.fwBuildDate : "—"; color: Theme.text; font.pixelSize: Theme.fontBody; wrapMode: Text.WordWrap; Layout.fillWidth: true }
-
-                        Label { text: qsTr("Última bateria"); color: Theme.textMuted; font.pixelSize: Theme.fontSmall }
-                        Label { text: dev.batteryTimestamp || "—"; color: Theme.text; font.pixelSize: Theme.fontBody }
-                    }
-                }
-            }
-
-            // Group 2: Quick actions & Bluetooth
+            // Quick actions & Bluetooth
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -385,6 +321,66 @@ ScrollView {
                             iconName: "input"
                             onClicked: page.navigateTo("input")
                         }
+                    }
+                }
+            }
+
+            // Observed device details
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                implicitHeight: detailsCol.implicitHeight + 40
+                radius: Theme.radiusSurface
+                color: Theme.surface
+                border.width: 1
+                border.color: Theme.border
+
+                ColumnLayout {
+                    id: detailsCol
+                    anchors.fill: parent
+                    anchors.margins: 20
+                    spacing: Theme.s12
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Label {
+                            text: qsTr("Detalhes observados")
+                            font.pixelSize: Theme.fontSection
+                            font.weight: Font.DemiBold
+                            color: Theme.text
+                            Layout.fillWidth: true
+                        }
+                        SenseButton {
+                            text: qsTr("Atualizar detalhes")
+                            variant: "ghost"
+                            iconName: "refresh"
+                            onClicked: controller.refreshSelectedDeviceInfo()
+                        }
+                    }
+
+                    GridLayout {
+                        Layout.fillWidth: true
+                        columns: 2
+                        columnSpacing: 16
+                        rowSpacing: 8
+
+                        Label { text: qsTr("Transporte"); color: Theme.textMuted; font.pixelSize: Theme.fontSmall }
+                        Label { text: dev.transport || "—"; color: Theme.text; font.pixelSize: Theme.fontBody; font.weight: Font.Medium }
+
+                        Label { text: qsTr("Hardware"); color: Theme.textMuted; font.pixelSize: Theme.fontSmall }
+                        Label { text: dev.hasFirmware && dev.fwHardware ? dev.fwHardware : "—"; color: Theme.text; font.pixelSize: Theme.fontBody }
+
+                        Label { text: qsTr("Firmware"); color: Theme.textMuted; font.pixelSize: Theme.fontSmall }
+                        Label { text: dev.hasFirmware && dev.fwVersion ? dev.fwVersion : "—"; color: Theme.text; font.pixelSize: Theme.fontBody }
+
+                        Label { text: qsTr("Versão da atualização"); color: Theme.textMuted; font.pixelSize: Theme.fontSmall }
+                        Label { text: dev.hasFirmware && dev.fwUpdateVersion ? dev.fwUpdateVersion : "—"; color: Theme.text; font.pixelSize: Theme.fontBody }
+
+                        Label { text: qsTr("Data da compilação"); color: Theme.textMuted; font.pixelSize: Theme.fontSmall }
+                        Label { text: dev.hasFirmware && dev.fwBuildDate ? dev.fwBuildDate : "—"; color: Theme.text; font.pixelSize: Theme.fontBody; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+
+                        Label { text: qsTr("Última bateria"); color: Theme.textMuted; font.pixelSize: Theme.fontSmall }
+                        Label { text: dev.batteryTimestamp || "—"; color: Theme.text; font.pixelSize: Theme.fontBody }
                     }
                 }
             }

@@ -52,7 +52,7 @@ QtObject {
 
     // Typography
     readonly property int fontHero: 36
-    readonly property int fontPageTitle: 24
+    readonly property int fontPageTitle: 28
     readonly property int fontSection: 18
     readonly property int fontBody: 14
     readonly property int fontSmall: 12

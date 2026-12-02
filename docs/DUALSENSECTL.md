@@ -61,3 +61,14 @@ Exit 0 does not guarantee hardware effect: `dualsense_send_output_report` logs `
 
 ## Version compatibility
 Probe help at start, use capability registry based on known verified implementation. Hidden `monoheadphone` only expose for confirmed support; if unsupported show reason. Unknown CLI version: read-only safe discovery/battery/info if verified formats; writes only after compatibility established by comparing supported command schema, no probing unsafe effects. Never implement new commands from guessed output. Tests cover unsupported version/help differences and malformed output. The upstream CLI has no JSON format, no full configuration readback, no real-time input API and no arbitrary main rumble playback. Audio routing flags may overwrite each other (mic mode and speaker share audio flags); do not present these as independent readback values. Steam or games may overwrite device settings.
+
+
+## Charge monitoring and physical cutoff
+
+The verified CLI reports approximate midpoints (5, 15, …, 95) and 100 when full. It has a battery read command but no supported charge-stop or resume command. The Linux hid-playstation power-supply interface exposes battery readings. USB runtime suspend and device deauthorization are not proof that charging stopped. A hub that advertises per-port switching may leave VBUS energized or switch multiple ports together.
+
+No DualSense or DualSense Edge / host combination is validated for physical cutoff in SensePanel. The preference is visibly unavailable on both USB and Bluetooth. Disconnect the charging cable to stop charging and reconnect it to resume. Exiting or restarting SensePanel does not change USB power. No hub command or privileged helper is installed.
+
+References: [dualsensectl manual](https://manpages.debian.org/testing/dualsensectl/dualsensectl.1.en.html), [Linux hid-playstation](https://github.com/torvalds/linux/blob/master/drivers/hid/hid-playstation.c), [Linux USB power management](https://www.kernel.org/doc/html/latest/driver-api/usb/power-management.html), [uhubctl hardware limitations](https://github.com/mvp/uhubctl#how-do-i-check-if-my-usb-hub-is-supported).
+
+Physical validation on COSMIC is pending. For notification testing, enable the charge alert with a USB-connected controller, observe the desktop alert at a fresh charging/full reading, then reconnect and restart the app above the threshold. Check that a second alert requires a discharge below the threshold and another charge. With two controllers, check the name and serial suffix in each alert.

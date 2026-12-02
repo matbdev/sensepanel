@@ -126,7 +126,7 @@ AppController::AppController(const Options& opts, QObject* parent)
 
     // Polling & live preview timers
     connect(&m_listPollTimer, &QTimer::timeout, this, &AppController::refreshDevices);
-    connect(&m_batteryPollTimer, &QTimer::timeout, this, &AppController::pollSelectedBattery);
+    connect(&m_batteryPollTimer, &QTimer::timeout, this, &AppController::pollBatteries);
 
     m_livePreviewDebounce.setSingleShot(true);
     m_livePreviewDebounce.setInterval(180);
@@ -278,7 +278,6 @@ void AppController::setDemoMode(bool demo) {
     m_firmwareFetchedEpochs.clear();
     m_deviceModel.clear();
     m_selectedDeviceId.clear();
-    m_lowBatNotifier.reset();
 
     appendLog(m_demoMode
                   ? QStringLiteral("Switched to isolated DEMO mode (no real hardware commands permitted).")
@@ -436,7 +435,7 @@ void AppController::refreshDevices() {
         schedulePolling();
 
         // Read battery & info for selected device, and check opt-in auto-apply
-        pollSelectedBattery();
+        pollBatteries();
         if (const auto sel = currentSelectedSnapshot()) {
             fetchFirmwareIfNeeded(*sel);
             checkAutoApplyForDevice(*sel);
@@ -456,40 +455,47 @@ void AppController::selectDevice(const QString& stableId) {
     }
 
     m_selectedDeviceId = stableId;
-    m_lowBatNotifier.reset();
     emit selectedDeviceChanged();
     emit associationsChanged();
     syncTrayState();
 
-    pollSelectedBattery();
+    pollBatteries();
     if (const auto sel = currentSelectedSnapshot()) {
         fetchFirmwareIfNeeded(*sel);
     }
 }
 
-void AppController::pollSelectedBattery() {
-    const auto sel = currentSelectedSnapshot();
-    if (!sel.has_value() || !sel->connected || !sel->key.hasTargetableSerial()) {
-        return;
+void AppController::pollBatteries() {
+    const bool monitorAll = !m_demoMode && (m_settings->notificationsEnabled() || m_settings->chargeAlertsEnabled());
+    for (const auto& device : m_deviceModel.snapshots()) {
+        if (monitorAll || device.key.stableId() == m_selectedDeviceId) pollBattery(device);
     }
+}
+
+void AppController::pollBattery(const DeviceSnapshot& device) {
+    if (!device.connected || device.ambiguousSerial || !device.key.hasTargetableSerial()) return;
     const bool forDemo = m_demoMode;
-    const DeviceKey key = sel->key;
-    const quint64 epoch = sel->epoch;
+    const DeviceKey key = device.key;
+    const quint64 epoch = activeClient()->currentEpoch(key);
 
     activeClient()->enqueue(CommandBuilder::makeBatteryRequest(key, epoch), [this, forDemo, key, epoch](const CliResult& res) {
         if (forDemo != m_demoMode) return;
         const auto cur = m_deviceModel.snapshotForKey(key);
-        if (!cur.has_value() || cur->epoch != epoch) return;
+        if (!cur || cur->ambiguousSerial || activeClient()->currentEpoch(key) != epoch) return;
 
         if (res.status == CliStatus::Success) {
             const auto parsed = CliParser::parseBattery(res.stdoutText, res.stderrText, res.exitCode.value_or(0));
             if (parsed.status == CliStatus::Success) {
                 m_deviceModel.updateBattery(key, parsed.reading, AccessState::Accessible);
-                if (m_settings->notificationsEnabled() &&
-                    m_lowBatNotifier.evaluate(parsed.reading, m_settings->lowBatteryThreshold(), forDemo)) {
-                    m_tray.showLowBatteryNotification(
-                        tr("Low controller battery"),
-                        tr("%1 estimated at ~%2%.").arg(cur->displayName()).arg(parsed.reading.percent.value_or(0)));
+                const auto alert = m_settings->observeBattery(*cur, parsed.reading);
+                const auto name = QStringLiteral("%1 · %2").arg(cur->displayName(), key.shortSerialSuffix());
+                if (alert == AppSettings::BatteryAlert::Low) {
+                    m_tray.showBatteryNotification(tr("Bateria baixa"),
+                        tr("%1 está com aproximadamente %2% de bateria.").arg(name).arg(*parsed.reading.percent));
+                } else if (alert == AppSettings::BatteryAlert::Charged) {
+                    m_tray.showBatteryNotification(tr("Limite de carga atingido"),
+                        tr("%1 está com aproximadamente %2% de bateria. Você já pode desconectar o cabo.")
+                            .arg(name).arg(*parsed.reading.percent));
                 }
             } else {
                 m_deviceModel.markBatteryStale(key, parsed.message);
@@ -500,8 +506,10 @@ void AppController::pollSelectedBattery() {
         } else if (res.status != CliStatus::Cancelled) {
             m_deviceModel.markBatteryStale(key, res.message);
         }
-        emit selectedDeviceChanged();
-        syncTrayState();
+        if (key.stableId() == m_selectedDeviceId) {
+            emit selectedDeviceChanged();
+            syncTrayState();
+        }
     }, false);
 }
 
@@ -534,7 +542,7 @@ void AppController::refreshSelectedDeviceInfo() {
     const QString epochKey = QStringLiteral("%1#%2").arg(sel->key.stableId()).arg(sel->epoch);
     m_firmwareFetchedEpochs.remove(epochKey);
     fetchFirmwareIfNeeded(*sel);
-    pollSelectedBattery();
+    pollBatteries();
 }
 
 void AppController::checkAutoApplyForDevice(const DeviceSnapshot& snap) {

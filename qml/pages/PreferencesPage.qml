@@ -39,11 +39,99 @@ ScrollView {
                 color: Theme.text
             }
             Label {
-                text: qsTr("Aparência, idioma, monitoramento de bateria, acessibilidade e integração com o sistema.")
+                text: qsTr("Alertas de bateria, aparência e comportamento do aplicativo.")
                 font.pixelSize: Theme.fontBody
                 color: Theme.textMuted
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: batterySettings.implicitHeight + 40
+            radius: Theme.radiusSurface
+            color: Theme.surface
+            border.color: Theme.border
+
+            ColumnLayout {
+                id: batterySettings
+                anchors.fill: parent
+                anchors.margins: Theme.s20
+                spacing: Theme.s16
+
+                Label {
+                    text: qsTr("Bateria")
+                    color: Theme.text
+                    font.pixelSize: Theme.fontSection
+                    font.weight: Font.DemiBold
+                }
+                Label {
+                    Layout.fillWidth: true
+                    text: qsTr("Os alertas usam a carga estimada de cada controle conectado.")
+                    wrapMode: Text.WordWrap
+                    color: Theme.textMuted
+                    font.pixelSize: Theme.fontBody
+                }
+                GridLayout {
+                    Layout.fillWidth: true
+                    columns: width >= 550 ? 2 : 1
+                    columnSpacing: Theme.s40
+                    rowSpacing: Theme.s16
+                    BatteryAlertControl {
+                        objectName: "lowBatteryAlert"
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 260
+                        title: qsTr("Bateria baixa")
+                        limitLabel: qsTr("Avisar ao cair para")
+                        levels: controller.settings.lowBatteryLevels
+                        threshold: controller.settings.lowBatteryThreshold
+                        alertEnabled: controller.settings.notificationsEnabled
+                        onEnabledEdited: value => controller.settings.notificationsEnabled = value
+                        onThresholdEdited: value => controller.settings.lowBatteryThreshold = value
+                    }
+                    BatteryAlertControl {
+                        objectName: "upperBatteryAlert"
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 260
+                        title: qsTr("Limite de carga")
+                        limitLabel: qsTr("Avisar ao carregar até")
+                        levels: controller.settings.chargeLevels
+                        threshold: controller.settings.chargeThreshold
+                        alertEnabled: controller.settings.chargeAlertsEnabled
+                        onEnabledEdited: value => controller.settings.chargeAlertsEnabled = value
+                        onThresholdEdited: value => controller.settings.chargeThreshold = value
+                    }
+                }
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: 1
+                    color: Theme.borderSubtle
+                }
+                SettingsRow {
+                    label: qsTr("Interromper carregamento")
+                    helpText: qsTr("Indisponível com o dualsensectl. Ao receber o alerta, desconecte o cabo para parar a carga.")
+                    SenseSwitch {
+                        objectName: "chargeCutoff"
+                        enabled: false
+                        checked: false
+                        Accessible.name: qsTr("Interromper carregamento")
+                    }
+                }
+                SettingsRow {
+                    label: qsTr("Intervalo de leitura de bateria")
+                    helpText: qsTr("Em caso de falha, o intervalo pode chegar a 30 s.")
+                    SenseComboBox {
+                        implicitWidth: 120
+                        implicitHeight: 36
+                        model: [3, 5, 10, 15, 30]
+                        currentIndex: Math.max(0, model.indexOf(controller.settings.pollingIntervalSec))
+                        displayText: currentText + " s"
+                        Accessible.name: qsTr("Intervalo de polling em segundos")
+                        onActivated: function(idx) { controller.settings.pollingIntervalSec = model[idx] }
+                    }
+                }
+
             }
         }
 
@@ -139,7 +227,7 @@ ScrollView {
             }
         }
 
-        // Polling, Notifications, Tray, Autostart
+        // Desktop integration
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: behCol.implicitHeight + 40
@@ -155,52 +243,10 @@ ScrollView {
                 spacing: Theme.s16
 
                 Label {
-                    text: qsTr("Monitoramento e integração de desktop")
+                    text: qsTr("Integração com o sistema")
                     font.pixelSize: Theme.fontSection
                     font.weight: Font.DemiBold
                     color: Theme.text
-                }
-
-                SettingsRow {
-                    label: qsTr("Intervalo de leitura de bateria")
-                    helpText: qsTr("Com recuo automático (backoff) até 30 s em caso de falha.")
-                    SenseComboBox {
-                        implicitWidth: 120
-                        implicitHeight: 36
-                        model: [3, 5, 10, 15, 30]
-                        currentIndex: Math.max(0, model.indexOf(controller.settings.pollingIntervalSec))
-                        displayText: currentText + " s"
-                        Accessible.name: qsTr("Intervalo de polling em segundos")
-                        onActivated: function(idx) { controller.settings.pollingIntervalSec = model[idx] }
-                    }
-                }
-
-                SettingsRow {
-                    label: qsTr("Limite de bateria baixa (faixa estimada)")
-                    helpText: qsTr("Notifica uma única vez ao cruzar o limite; rearma ao carregar ou subir +10%.")
-                    RowLayout {
-                        spacing: 6
-                        SenseButton {
-                            text: "15%"
-                            variant: controller.settings.lowBatteryThreshold === 15 ? "primary" : "secondary"
-                            onClicked: controller.settings.lowBatteryThreshold = 15
-                        }
-                        SenseButton {
-                            text: "25%"
-                            variant: controller.settings.lowBatteryThreshold === 25 ? "primary" : "secondary"
-                            onClicked: controller.settings.lowBatteryThreshold = 25
-                        }
-                    }
-                }
-
-                SettingsRow {
-                    label: qsTr("Notificações de bateria baixa (opt-in)")
-                    helpText: qsTr("Desativado por padrão; nunca dispara notificações em Modo Demonstração.")
-                    SenseSwitch {
-                        checked: controller.settings.notificationsEnabled
-                        Accessible.name: qsTr("Ativar notificações de bateria baixa")
-                        onToggled: controller.settings.notificationsEnabled = checked
-                    }
                 }
 
                 SettingsRow {

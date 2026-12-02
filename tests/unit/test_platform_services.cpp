@@ -1,3 +1,4 @@
+#include "app/AppSettings.h"
 #include "platform/linux/AutostartManager.h"
 #include "platform/linux/BlueZClient.h"
 #include "platform/linux/FakeBlueZClient.h"
@@ -71,43 +72,124 @@ private slots:
         }
     }
 
-    void testTrayFallbackAndLowBatteryNotifier() {
+    void testTrayFallback() {
         TrayController tray;
         tray.initialize(false);
         QVERIFY(!tray.isAvailable());
+    }
 
-        // LowBatteryNotifier triggers once on crossing, rearms only after charging or +10%
-        LowBatteryNotifier notifier;
-        BatteryReading r;
-        r.status = BatteryStatus::Discharging;
-        r.percent = 30;
-        QVERIFY(!notifier.evaluate(r, 25, false));
+    void testBatteryPreferences() {
+        QTemporaryDir dir;
+        XdgPaths paths(dir.path());
+        QVERIFY(paths.ensureDirectories(false));
+        QFile legacy(paths.settingsFile());
+        QVERIFY(legacy.open(QIODevice::WriteOnly));
+        legacy.write(R"({"schemaVersion":1,"notificationsEnabled":true,"lowBatteryThreshold":15})");
+        legacy.close();
 
-        // Demo mode never triggers notification
-        r.percent = 15;
-        QVERIFY(!notifier.evaluate(r, 25, true));
+        AppSettings settings(paths);
+        QCOMPARE(settings.lowBatteryThreshold(), 15);
+        QVERIFY(settings.notificationsEnabled());
+        QVERIFY(!settings.chargeAlertsEnabled());
+        QCOMPARE(settings.chargeThreshold(), 85);
+        for (int low : settings.lowBatteryLevels()) {
+            settings.setLowBatteryThreshold(low);
+            QCOMPARE(AppSettings(paths).lowBatteryThreshold(), low);
+        }
+        for (int high : settings.chargeLevels()) {
+            settings.setChargeThreshold(high);
+            QCOMPARE(AppSettings(paths).chargeThreshold(), high);
+        }
+        settings.setLowBatteryThreshold(55);
+        settings.setChargeThreshold(-1);
+        QCOMPARE(settings.lowBatteryThreshold(), 45);
+        QCOMPARE(settings.chargeThreshold(), 100);
+        QVERIFY(legacy.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        legacy.write(R"({"lowBatteryThreshold":-5,"chargeThreshold":45})");
+        legacy.close();
+        AppSettings invalid(paths);
+        QCOMPARE(invalid.lowBatteryThreshold(), 25);
+        QCOMPARE(invalid.chargeThreshold(), 85);
+    }
 
-        // Real mode crosses below 25 -> fires ONCE
-        QVERIFY(notifier.evaluate(r, 25, false));
-        QVERIFY(!notifier.evaluate(r, 25, false)); // Does not spam on next poll!
-        r.percent = 20;
-        QVERIFY(!notifier.evaluate(r, 25, false)); // Still disarmed
+    void testBatteryAlertCycles() {
+        using Alert = AppSettings::BatteryAlert;
+        QTemporaryDir dir;
+        XdgPaths paths(dir.path());
+        AppSettings settings(paths);
+        DeviceSnapshot pad;
+        pad.connected = true;
+        pad.key = {QStringLiteral("00:11:22:33:44:55"), Transport::Usb};
+        BatteryReading reading;
+        reading.percent = 95;
+        reading.status = BatteryStatus::Charging;
+        QCOMPARE(settings.observeBattery(pad, reading), Alert::None);
+        settings.setChargeAlertsEnabled(true);
+        pad.isDemo = true;
+        QCOMPARE(settings.observeBattery(pad, reading), Alert::None);
+        pad.isDemo = false;
+        pad.ambiguousSerial = true;
+        QCOMPARE(settings.observeBattery(pad, reading), Alert::None);
+        pad.ambiguousSerial = false;
+        reading.percent = 75;
+        QCOMPARE(settings.observeBattery(pad, reading), Alert::None);
+        reading.percent = 95; // Skipped 85 on the next poll
+        QCOMPARE(settings.observeBattery(pad, reading), Alert::Charged);
+        QCOMPARE(settings.observeBattery(pad, reading), Alert::None);
+        settings.setChargeThreshold(65);
+        reading.status = BatteryStatus::Full;
+        reading.percent = 100;
+        QCOMPARE(settings.observeBattery(pad, reading), Alert::None);
 
-        // Charging rearms
-        r.status = BatteryStatus::Charging;
-        r.percent = 25;
-        QVERIFY(!notifier.evaluate(r, 25, false));
-        QVERIFY(notifier.isArmed());
+        AppSettings restarted(paths);
+        QVERIFY(restarted.chargeAlertsEnabled());
+        pad.key.transport = Transport::Bluetooth;
+        QCOMPARE(restarted.observeBattery(pad, reading), Alert::None);
+        DeviceSnapshot second = pad;
+        second.key.serial = QStringLiteral("11:22:33:44:55:66");
+        QCOMPARE(restarted.observeBattery(second, reading), Alert::Charged);
+        reading.percent = 55;
+        reading.status = BatteryStatus::Discharging;
+        reading.stale = true;
+        QCOMPARE(restarted.observeBattery(pad, reading), Alert::None);
+        reading.stale = false;
+        reading.status = BatteryStatus::Unknown;
+        QCOMPARE(restarted.observeBattery(pad, reading), Alert::None);
+        reading.status = BatteryStatus::Charging;
+        reading.percent = 85;
+        QCOMPARE(restarted.observeBattery(pad, reading), Alert::None);
+        reading.status = BatteryStatus::Discharging;
+        reading.percent = 55;
+        QCOMPARE(restarted.observeBattery(pad, reading), Alert::None);
+        reading.status = BatteryStatus::Full;
+        reading.percent = 100;
+        QCOMPARE(restarted.observeBattery(pad, reading), Alert::Charged);
+    }
 
-        // Discharging <= 25 fires again
-        r.status = BatteryStatus::Discharging;
-        r.percent = 25;
-        QVERIFY(notifier.evaluate(r, 25, false));
-
-        // Rising >= threshold + 10 rearms
-        r.percent = 35;
-        QVERIFY(!notifier.evaluate(r, 25, false));
-        QVERIFY(notifier.isArmed());
+    void testLowBatteryRearm() {
+        using Alert = AppSettings::BatteryAlert;
+        QTemporaryDir dir;
+        AppSettings settings{XdgPaths(dir.path())};
+        settings.setNotificationsEnabled(true);
+        DeviceSnapshot pad;
+        pad.connected = true;
+        pad.key = {QStringLiteral("00:11:22:33:44:55"), Transport::Bluetooth};
+        BatteryReading reading;
+        reading.percent = 25;
+        reading.status = BatteryStatus::Discharging;
+        QCOMPARE(settings.observeBattery(pad, reading), Alert::Low);
+        settings.setLowBatteryThreshold(5);
+        QCOMPARE(settings.observeBattery(pad, reading), Alert::None);
+        settings.setLowBatteryThreshold(25);
+        QCOMPARE(settings.observeBattery(pad, reading), Alert::None);
+        reading.percent = 35;
+        QCOMPARE(settings.observeBattery(pad, reading), Alert::None);
+        reading.percent = 15;
+        QCOMPARE(settings.observeBattery(pad, reading), Alert::Low);
+        reading.status = BatteryStatus::Charging;
+        QCOMPARE(settings.observeBattery(pad, reading), Alert::None);
+        reading.status = BatteryStatus::Discharging;
+        QCOMPARE(settings.observeBattery(pad, reading), Alert::Low);
     }
 
     void testAutostartOptInAndSymlinkGuard() {

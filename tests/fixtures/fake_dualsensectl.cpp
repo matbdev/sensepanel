@@ -110,7 +110,7 @@ int main(int argc, char* argv[]) {
             return 0;
         }
         if (cmd == "battery") {
-            std::cout << "85 discharging\n";
+            std::cout << (mode == "charging" ? "95 charging\n" : "85 discharging\n");
             return 0;
         }
         if (cmd == "info") {

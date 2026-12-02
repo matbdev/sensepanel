@@ -16,6 +16,12 @@
 - **Integração Linux e Diagnóstico**: BlueZ assíncrono via D-Bus de sistema (conectar/desconectar apenas dispositivos DualSense já pareados; instruções de pareamento no COSMIC), monitor de hotplug `libudev`, bandeja `QSystemTrayIcon` com degradação graciosa se indisponível na sessão COSMIC, inicialização automática XDG opt-in, diagnóstico com redação automática de MAC/serial/`$HOME`.
 - **Modo Demonstração isolado**: executável sem hardware com dados sintéticos, seletor de cenários (desconectado, permissão negada, serial duplicado, erro exit-0/stderr, versão desconhecida), selo **DEMO** permanente e armazenamento isolado; nunca chama a CLI real nem toca hardware.
 
+### Alertas de bateria
+
+Em **Preferências → Bateria**, ative os avisos que deseja receber. O alerta de bateria baixa começa em 25% e o de carga em 85%. Ambos vêm desligados. Cada controle usa a estimativa informada pelo `dualsensectl`. Se a leitura pular de 75% para 95% durante a carga, o aviso de 85% chega na leitura de 95%. O SensePanel deve estar aberto ou rodando na bandeja. Com um alerta ativo, ele monitora todos os controles identificáveis.
+
+O aviso de carga dispara uma vez por ciclo. A reconexão e a reinicialização do app preservam esse estado. Para iniciar outro ciclo, o app precisa observar o controle descarregando abaixo do limite. O modo demonstração não envia avisos ao desktop.
+
 ### Fora de escopo (decisão de segurança)
 - Sem atualização/flash de firmware (`update`), sem `monitor` com comandos de shell, sem execução privilegiada (`sudo`/`pkexec`), sem alteração automática de regras `udev`, sem gravação de áudio, sem captura global de teclado/entrada, sem conta, sem telemetria e sem acesso de rede em runtime.
 
@@ -53,6 +59,30 @@ sudo apt update && sudo apt install -y \
   libsdl2-dev libudev-dev
 ```
 *(Em `fish`, os mesmos comandos podem ser colados em uma única linha ou via `bash -c '...'`.)*
+
+## Instalar e atualizar no Pop!_OS
+
+Para instalar o pacote pronto, abra **Actions → SensePanel CI**, selecione uma execução bem-sucedida da `main` e baixe **sensepanel-ubuntu-24.04-amd64** na seção **Artifacts**. Extraia o ZIP e, na pasta que contém o pacote, execute:
+
+```bash
+sudo apt install ./sensepanel_1.1.0_amd64.deb
+```
+
+Para compilar e instalar no seu diretório de usuário, com as dependências acima instaladas, execute:
+
+```bash
+git clone https://github.com/matbdev/sensepanel.git
+cd sensepanel
+./scripts/install.sh
+```
+
+O script compila, roda os testes e instala para o usuário em `~/.local`. Feche a versão anterior (inclusive na bandeja) e abra **SensePanel** no menu do COSMIC ou execute `~/.local/bin/sensepanel`. Para instalar as próximas versões da `main`, rode dentro do clone:
+
+```bash
+./scripts/install.sh --update
+```
+
+A atualização usa uma cópia temporária da `main` do remoto `origin` e mantém os perfis e preferências locais. O instalador requer as dependências de compilação e não instala o `dualsensectl`.
 
 ## Compilação, execução e testes
 
@@ -107,7 +137,7 @@ sha256sum dist/sensepanel*
 
 Para instalar o `.deb` localmente em ambiente aprovado ou descartável:
 ```bash
-sudo apt install ./dist/sensepanel_1.0.0_amd64.deb
+sudo apt install ./dist/sensepanel_1.1.0_amd64.deb
 # Desinstalação:
 sudo apt remove sensepanel
 ```

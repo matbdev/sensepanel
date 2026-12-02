@@ -2,32 +2,12 @@
 
 #include <QAction>
 #include <QIcon>
+#include <QDBusConnection>
+#include <QDBusMessage>
 #include <QPainter>
 #include <QPixmap>
 
 namespace sensepanel {
-
-bool LowBatteryNotifier::evaluate(const BatteryReading& reading, int thresholdPercent, bool demoMode) {
-    if (demoMode || !reading.isKnownEstimate() || !reading.percent.has_value()) {
-        return false;
-    }
-    const int pct = *reading.percent;
-    if (reading.status == BatteryStatus::Charging ||
-        reading.status == BatteryStatus::Full ||
-        pct >= thresholdPercent + 10) {
-        m_armed = true;
-        return false;
-    }
-    if (m_armed && reading.status == BatteryStatus::Discharging && pct <= thresholdPercent) {
-        m_armed = false;
-        return true;
-    }
-    return false;
-}
-
-void LowBatteryNotifier::reset() {
-    m_armed = true;
-}
 
 TrayController::TrayController(QObject* parent)
     : QObject(parent) {}
@@ -135,10 +115,18 @@ void TrayController::updateDevices(const QVector<DeviceSnapshot>& devices,
     }
 }
 
-void TrayController::showLowBatteryNotification(const QString& title, const QString& body) {
+void TrayController::showBatteryNotification(const QString& title, const QString& body) {
     if (m_available && m_tray && m_tray->supportsMessages()) {
         m_tray->showMessage(title, body, QSystemTrayIcon::Information, 6000);
+        return;
     }
+    // A desktop can provide notifications even without a status notifier host.
+    auto message = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.Notifications"),
+        QStringLiteral("/org/freedesktop/Notifications"), QStringLiteral("org.freedesktop.Notifications"),
+        QStringLiteral("Notify"));
+    message.setArguments({QStringLiteral("SensePanel"), uint(0), QStringLiteral(SENSEPANEL_APP_ID),
+                          title, body.toHtmlEscaped(), QStringList{}, QVariantMap{}, 6000});
+    QDBusConnection::sessionBus().send(message);
 }
 
 QIcon TrayController::renderBatteryIcon(const std::optional<DeviceSnapshot>& selected) const {
