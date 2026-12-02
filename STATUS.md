@@ -1,26 +1,82 @@
 # Implementation status
 
-Estado inicial: especificação fornecida; nenhum código do aplicativo implementado, compilado ou testado.
+Estado atual: **Fases 0 a 8 concluídas** na branch `feat/sensepanel-desktop` (`main` preservada sem commits diretos). Todos os portões automatizados (Debug, Release, ASan/UBSan, Qt Quick Test, inspeção visual real por screenshots, auditoria de segurança, `desktop-file-validate`, instalação staged local e empacotamento `.deb`/`.tar.gz`) passaram com 100% de aprovação. A validação física em controle DualSense real (**T13**) permanece pendente de execução manual pelo proprietário do hardware.
 
 | Fase | Estado | Evidência / bloqueio |
 |---|---|---|
-| 0 — ambiente e baseline | Pending | |
-| 1 — fundação | Pending | |
-| 2 — integração CLI | Pending | |
-| 3 — shell visual e dashboard | Pending | |
-| 4 — configurações de hardware | Pending | |
-| 5 — perfis e automação | Pending | |
-| 6 — integração Linux e input tester | Pending | |
-| 7 — acabamento e acessibilidade | Pending | |
-| 8 — validação e entrega | Pending | |
+| 0 — ambiente e baseline | Done | Pop!_OS 24.04 LTS / COSMIC / Wayland auditado; branch `feat/sensepanel-desktop`; presets `debug`/`release`/`asan`; `/usr/local/bin/dualsensectl 0.7.0` validado em leitura |
+| 1 — fundação | Done | CMake + Ninja + C++20 + Qt `6.4.2` + `sensepanel_core` + `sensepanel_qml`; DTOs, validadores, `XdgPaths`, `AppSettings`, ativos SVG originais e `THIRD_PARTY_NOTICES.md` |
+| 2 — integração CLI | Done | `CommandBuilder`, `CliParser`, `ExecutableResolver`, `QProcessRunner`, `FakeProcessRunner`, `DualSenseClient`, `DeviceListModel`; T01–T06 aprovados (0 falhas) |
+| 3 — shell visual e dashboard | Done | `Theme` singleton Graphite/Porcelain/Electric Blue, 13 componentes reutilizáveis, navegação responsiva 1180×780 / 850×580, `OverviewPage`, selo DEMO permanente |
+| 4 — configurações de hardware | Done | `LightingPage`, `TriggersPage` (todos os modos tipados + editor 10 zonas + painel Expert Raw com confirmação), `AudioPage` (incluindo `monoheadphone` condicional), `HapticsPage` |
+| 5 — perfis e automação | Done | `ProfileRepository` (schema v1 estrito, <= 256 KiB, `QSaveFile`), `ProfileApplier` (sequencial, cancelável, parcial), presets locais, associação por serial opt-in; T07 aprovado |
+| 6 — integração Linux e input tester | Done | `BlueZClient` (D-Bus assíncrono), `UdevMonitor`, `SdlInputProvider` + `FakeInputProvider`, `TrayController` + `LowBatteryNotifier`, `AutostartManager`, `SystemThemeDetector`, `InputTesterPage`, `DiagnosticsPage`; T09/T10 aprovados |
+| 7 — acabamento e acessibilidade | Done | `pt-BR`/`en-US` compilados via `qt_add_lrelease`, alto contraste, movimento reduzido, 20 screenshots reais renderizados (dark/light × 1180×780 / 850×580) e auditados; corrigidos `SenseComboBox`, `SenseSwitch`, alinhamento de `SliderSpinRow` e barras L2/R2; T08 aprovado |
+| 8 — validação e entrega | Done | Release 8/8 CTest, Debug 8/8 CTest, ASan/UBSan 7/7 CTest, auditoria de segurança (T12), `desktop-file-validate`, staging install, CPack `.deb`/`.tar.gz` + `SHA256SUMS`, CI `.github/workflows/ci.yml`, `README.md` atualizado |
+
+## Environment audit (2026-12-01)
+- **OS**: Pop!_OS 24.04 LTS (`noble`), kernel `7.1.5-76070105-generic`, `x86_64`
+- **Desktop / Session**: COSMIC (`cosmic-comp 0.1~1795208846~24.04~0681eaf`, `cosmic-applets 1.11.0`), `XDG_SESSION_TYPE=wayland`
+- **Toolchain**: `g++ 13.3.0`, `cmake 3.28.3`, `ninja 1.11.1`, `Qt 6.4.2`, `SDL2 2.30.0`, `libudev 255.4`, `desktop-file-validate`, `cpack`, `dpkg-deb`
+- **External CLI**: `/usr/local/bin/dualsensectl 0.7.0` (`--version` e `--help` validados sem tocar hardware)
 
 ## Decision log
-- Nome provisório: SensePanel.
-- Stack: Qt 6/C++20/QML/CMake; CLI externo.
-- Firmware update e monitor com shell arbitrário não expostos na UI.
+- Executável `sensepanel`, App ID provisório `io.github.sensepanel.SensePanel`.
+- Compatibilidade estrita com Qt `6.4.2`: removida propriedade `font.features` (Qt 6.7+) detectada pelo `test_qml_ui`; detecção de tema do sistema via portal XDG D-Bus (`org.freedesktop.portal.Settings`) + fallback `QPalette`.
+- Propriedade QML `onAccent` renomeada para `accentText` (evitando conflito com sintaxe de signal handler QML `on<Signal>`).
+- `monitor` e `update` excluídos da factory de comandos e verificados por teste estático (`test_security_and_smoke`).
+- Licença do projeto mantida como provisória (recomendada MIT para o código original) em `assets/THIRD_PARTY_NOTICES.md`.
+
+## Acceptance Matrix (P01–P17 / T01–T13)
+
+| ID | Status | Evidência real |
+|---|---|---|
+| P01 | Verified (mock/fake CLI) | `CliParser::parseList`, `DeviceListModel`, `test_cli_parser`, `test_process_runner`, `test_security_and_smoke`; físico pendente (T13) |
+| P02 | Verified (mock/UI) | `OverviewPage.qml`, `BatteryIndicator.qml`, `test_cli_parser`, `test_qml_ui`, screenshots `overview_*.png` |
+| P03 | Verified (mock/UI) | `LightingPage.qml`, `CommandBuilder`, `test_command_builder`, screenshots `lighting_*.png` |
+| P04 | Verified (mock/UI) | `TriggersPage.qml`, `TriggerChart.qml`, `CommandBuilder`, `test_command_builder`, `test_qml_ui`, screenshots `triggers_*.png` |
+| P05 | Verified (mock/UI) | `AudioPage.qml`, `CommandBuilder` (incl. `monoheadphone` sob capability 0.7.0), `test_command_builder` |
+| P06 | Verified (mock/UI) | `HapticsPage.qml`, `CommandBuilder::makeAttenuationRequest`, `SdlInputProvider`/`FakeInputProvider` rumble <=1s com stop, `test_platform_services` |
+| P07 | Verified (automated) | `ProfileRepository`, `ProfileApplier`, `ProfilesPage.qml`, `test_profiles`, screenshots `profiles_*.png` |
+| P08 | Verified (automated) | Associação local por serial + autoaplicação opt-in 1× por época sem expert/mic implícito (`test_profiles`) |
+| P09 | Verified (mock/fallback) | `TrayController` + `LowBatteryNotifier` + degradação quando indisponível (`test_platform_services`); SNI COSMIC real pendente (T13) |
+| P10 | Verified (automated) | `DiagnosticsPage.qml`, `AppController::buildRedactedDiagnosticsReport`, `test_security_and_smoke` |
+| P11 | Verified (mock/UI) | `SdlInputProvider` (compilado com SDL2 2.30.0) + `FakeInputProvider` + `InputTesterPage.qml`, `test_platform_services`, `test_qml_ui`, screenshots `input_*.png` |
+| P12 | Verified (automated) | `AppSettings`, `PreferencesPage.qml`, `AutostartManager`, `test_qml_ui`, `test_platform_services` |
+| P13 | Verified (mock/D-Bus build) | `BlueZClient` (Qt D-Bus assíncrono, filtro VID/PID DualSense) + `FakeBlueZClient`, `test_platform_services`; físico pendente (T13) |
+| P14 | Verified (automated/UI) | Modo Demo isolado com selo DEMO permanente, simulador de cenários e namespace próprio (`test_security_and_smoke`, `test_qml_ui`, screenshots) |
+| P15 | Verified (local) | CMake presets, CTest 8/8, `desktop-file-validate`, staging install, `dist/sensepanel_1.0.0_amd64.deb`, `dist/sensepanel-1.0.0-Linux.tar.gz`, `SHA256SUMS` |
+| P16 | Verified (automated/UI) | Navegação por teclado, anéis de foco, `Accessible.name`, alto contraste, movimento reduzido, `pt-BR`/`en-US`, responsivo 850×580 e 1180×780 (`test_qml_ui`, screenshots) |
+| P17 | Verified (automated/UI) | Painel Expert Raw recolhido, validação 0–255, confirmação explícita, bloqueado em perfis/autoaplicação (`test_command_builder`, `test_profiles`, `TriggersPage.qml`) |
+| T01 | Passed | `test_command_builder` (Debug, Release, ASan) |
+| T02 | Passed | `test_command_builder` (Debug, Release, ASan) |
+| T03 | Passed | `test_cli_parser` com `fixtures/cli-fixtures.json` (Debug, Release, ASan) |
+| T04 | Passed | `test_process_runner` executando `fake_dualsensectl` via `QProcessRunner` (Debug, Release, ASan) |
+| T05 | Passed | `test_client_queue` incl. coalescing, backoff 30s, epoch, 100 ciclos connect/disconnect (Debug, Release, ASan) |
+| T06 | Passed | `test_process_runner` (unknown version read-only fallback, missing CLI, permission denied) |
+| T07 | Passed | `test_profiles` (schema v1, atomic save, duplicate UUID, oversize >256 KiB, partial apply abort, auto-apply 1×/época) |
+| T08 | Passed | `test_qml_ui` (Qt Quick Test offscreen) + 20 screenshots reais renderizados e auditados |
+| T09 | Passed | `test_platform_services` (BlueZ mock, tray fallback, low-battery state machine, XDG autostart) |
+| T10 | Passed | `test_platform_services` (FakeInputProvider axes/buttons/touch/gyro, no background capture, rumble stop) |
+| T11 | Passed | `test_security_and_smoke` (demo, missing CLI, fake CLI, executável `--version`) + staging smoke `./staging/usr/bin/sensepanel --version` |
+| T12 | Passed | `test_security_and_smoke::testSecuritySourceAudit` + grep estático (`QProcess::start` apenas em `QProcessRunner.cpp:145`, zero shell/sudo/network/monitor/update) |
+| T13 | Not Run (Pending physical hardware) | Checklist documentado em `README.md` para validação manual em controle DualSense físico |
 
 ## Test evidence
-Preencher com data, comando, resultado, ambiente e logs relevantes. Separar mock, headless e hardware real.
+- `2026-12-01` — `ctest --preset debug --output-on-failure` → **8/8 Passed (100%)**, 2.69 s (`QT_QPA_PLATFORM=offscreen`)
+- `2026-12-01` — `ctest --preset release --output-on-failure` → **8/8 Passed (100%)**, 2.68 s (`QT_QPA_PLATFORM=offscreen`)
+- `2026-12-01` — `ctest --preset asan -E test_qml_ui --output-on-failure` → **7/7 Passed (100%)**, 1.92 s (ASan + UBSan)
+- `2026-12-01` — `desktop-file-validate packaging/io.github.sensepanel.SensePanel.desktop` → exit 0
+- `2026-12-01` — `readelf -d staging/usr/bin/sensepanel | grep -E 'RPATH|RUNPATH'` → sem RPATH/RUNPATH inseguro
+- `2026-12-01` — `./staging/usr/bin/sensepanel --version` → `SensePanel 1.0.0` (exit 0)
+- `2026-12-01` — Captura real de 20 screenshots PNG (`overview`, `lighting`, `triggers`, `profiles`, `input` × `dark`/`light` × `1180x780`/`850x580`) em `screenshots/` (ignorado pelo git) e revisão visual concluída após correção de ComboBox/Switch/SliderSpinRow/ProgressBar.
+
+## Local Release Artifacts (`dist/`)
+- `dist/sensepanel_1.0.0_amd64.deb` (`739 KiB`) — SHA256: `7ec2bd78bbc1267c454d62058003a6c4e55d0435193a1f2db344e54f5ad5b49a`
+- `dist/sensepanel-1.0.0-Linux.tar.gz` (`738 KiB`) — SHA256: `bf8a450ccb6f1a31aac0c2b6fd687b844caec6bed50c7080dc6b14f6fe67be27`
+- `dist/SHA256SUMS` gerado e conferido; conteúdo do `.deb` e `.tar.gz` inspecionado via `dpkg-deb -I`, `dpkg-deb -c` e `tar -tzf` (sem arquivos privados, caches ou binários de terceiros). Instalação global do `.deb` não executada (requer autorização/ambiente descartável).
 
 ## Known issues and pending physical validation
-Preencher durante execução. Não marcar como concluído sem evidência.
+- **Validação física (T13) pendente**: nenhum comando foi enviado a controle DualSense físico nesta execução automatizada. Validar manualmente conforme checklist em `README.md` (USB/BT, bateria real, direção dos 5 LEDs, `led-brightness 0–2`, efeitos de gatilho em força baixa, áudio USB/BT, SDL2 input/rumble, convivência com Steam e applet de tray no COSMIC).
+- `desktop-file-validate` emitiu aviso informativo (*hint*) sobre múltiplas categorias principais (`Utility;Game;`), conforme especificado em `docs/LINUX_INTEGRATION.md`, saindo com código `0`.
+- `LICENSE` permanece pendente de escolha formal do proprietário do repositório antes de publicação pública.

@@ -15,7 +15,9 @@ class TestCliParser : public QObject {
 private:
     QJsonObject findFixture(const QString& id) {
         QFile f(QStringLiteral(SENSEPANEL_SOURCE_DIR) + QStringLiteral("/fixtures/cli-fixtures.json"));
-        Q_ASSERT(f.open(QIODevice::ReadOnly));
+        if (!f.open(QIODevice::ReadOnly)) {
+            return {};
+        }
         const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
         const QJsonArray cases = doc.object().value(QStringLiteral("cases")).toArray();
         for (const QJsonValue& v : cases) {
