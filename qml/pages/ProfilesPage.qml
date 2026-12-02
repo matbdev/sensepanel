@@ -90,7 +90,7 @@ ScrollView {
                     color: Theme.text
                 }
                 Label {
-                    text: qsTr("Perfis JSON esparsos criados a partir do estado desejado (nunca lidos do hardware). Autoaplicação na conexão é sempre opt-in por dispositivo.")
+                    text: qsTr("Salve suas combinações favoritas e use-as quando quiser.")
                     font.pixelSize: Theme.fontBody
                     color: Theme.textMuted
                     wrapMode: Text.WordWrap
@@ -278,7 +278,7 @@ ScrollView {
 
                     // Ordered diff preview
                     Label {
-                        text: qsTr("Ordem de aplicação (seções esparsas presentes):")
+                        text: qsTr("Configurações incluídas")
                         font.pixelSize: Theme.fontSmall
                         font.weight: Font.DemiBold
                         color: Theme.textMuted
@@ -324,7 +324,7 @@ ScrollView {
                         spacing: Theme.s8
 
                         SenseButton {
-                            text: qsTr("Aplicar no controle")
+                            text: qsTr("Usar perfil")
                             variant: "primary"
                             iconName: "check"
                             enabled: !!currentProf && !!controller.selectedDevice.canWrite && !controller.profileApplyRunning
@@ -430,7 +430,7 @@ ScrollView {
                         }
 
                         SettingsRow {
-                            label: qsTr("Autoaplicar na conexão (opt-in)")
+                            label: qsTr("Usar ao conectar")
                             helpText: qsTr("Executa no máximo uma vez por época de conexão confirmada; nunca em cada polling nem com comandos expert.")
                             SenseSwitch {
                                 checked: !!controller.selectedAssociation.autoApplyOnConnect
@@ -444,7 +444,7 @@ ScrollView {
                         }
 
                         SettingsRow {
-                            label: qsTr("Permitir alteração de microfone na autoaplicação")
+                            label: qsTr("Incluir microfone ao conectar")
                             helpText: qsTr("Desativado por padrão por privacidade.")
                             SenseSwitch {
                                 checked: !!controller.selectedAssociation.allowMicAutoApply

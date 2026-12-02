@@ -14,7 +14,7 @@ ScrollView {
     contentWidth: availableWidth
 
     property var lighting: controller.desiredLighting
-    property bool canWrite: !!controller.selectedDevice.canWrite && !controller.cliReadOnlyFallback
+    property bool canWrite: !!controller.selectedDevice.canWrite && !controller.cliReadOnlyFallback && !controller.profileApplyRunning
     property string hexError: ""
 
     property bool edEnabled: lighting.enabled !== undefined ? lighting.enabled : true
@@ -27,6 +27,7 @@ ScrollView {
     property int edLedBrightness: lighting.ledBrightness !== undefined ? lighting.ledBrightness : 0
 
     function syncToController() {
+        if (!canWrite) return
         controller.updateDesiredLighting(edEnabled, edR, edG, edB, edBrightness, edPlayerLeds, edInstant, edLedBrightness)
     }
 
@@ -51,7 +52,7 @@ ScrollView {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.topMargin: page.compact ? 16 : 24
-        spacing: Theme.s24
+        spacing: Theme.s20
 
         // Header
         RowLayout {
@@ -66,7 +67,7 @@ ScrollView {
                     color: Theme.text
                 }
                 Label {
-                    text: qsTr("Barra de luz RGB, brilho escalonado, 5 LEDs de jogador e brilho auxiliar. Alterações são enviadas sem leitura de confirmação do hardware.")
+                    text: qsTr("Personalize a luz do seu controle.")
                     font.pixelSize: Theme.fontBody
                     color: Theme.textMuted
                     wrapMode: Text.WordWrap
@@ -76,10 +77,10 @@ ScrollView {
             StatusChip {
                 text: {
                     const s = lighting.syncState
-                    if (s === "sent-unverified") return qsTr("Enviado (não verificado)")
+                    if (s === "sent-unverified") return qsTr("Ao vivo · enviado")
                     if (s === "failed") return qsTr("Falhou")
                     if (s === "uncertain") return qsTr("Incerto")
-                    return qsTr("Desejado (local)")
+                    return qsTr("Ao vivo")
                 }
                 kind: lighting.syncState === "failed" ? "danger"
                       : (lighting.syncState === "sent-unverified" ? "success" : "accent")
@@ -108,7 +109,7 @@ ScrollView {
             visible: lighting.lastError && lighting.lastError !== ""
             Layout.fillWidth: true
             kind: "error"
-            title: qsTr("Erro ao aplicar iluminação")
+            title: qsTr("Não foi possível alterar a iluminação")
             message: lighting.lastError || ""
         }
 
@@ -117,8 +118,8 @@ ScrollView {
             visible: controller.hasSelectedDevice
             Layout.fillWidth: true
             columns: page.compact ? 1 : 2
-            columnSpacing: Theme.s24
-            rowSpacing: Theme.s24
+            columnSpacing: Theme.s16
+            rowSpacing: Theme.s16
 
             // Left: Large controller preview + color swatches
             Rectangle {
@@ -126,7 +127,10 @@ ScrollView {
                 Layout.alignment: Qt.AlignTop
                 implicitHeight: leftCol.implicitHeight + 40
                 radius: Theme.radiusHero
-                color: Theme.surface
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Theme.surfaceRaised }
+                    GradientStop { position: 1; color: Theme.surface }
+                }
                 border.width: 1
                 border.color: Theme.border
 
@@ -134,11 +138,19 @@ ScrollView {
                     id: leftCol
                     anchors.fill: parent
                     anchors.margins: 20
-                    spacing: Theme.s16
+                    spacing: Theme.s12
 
+                    Label {
+                        text: qsTr("Barra de luz")
+                        color: Theme.text
+                        font.pixelSize: Theme.fontSection
+                        font.weight: Font.DemiBold
+                    }
                     ControllerPreview {
                         skin: controller.settings.controllerSkin
                         Layout.fillWidth: true
+                        previewHeight: 265
+                        maxPreviewWidth: 470
                         lightbarEnabled: edEnabled
                         red: edR
                         green: edG
@@ -149,8 +161,32 @@ ScrollView {
 
                     }
 
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Rectangle {
+                            width: 34; height: 34; radius: 10
+                            color: Qt.rgba(edR / 255, edG / 255, edB / 255, 1)
+                            border.color: Theme.border
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 0
+                            Label {
+                                text: controller.desiredLighting.hex || "#0070FF"
+                                color: Theme.text
+                                font.pixelSize: 18
+                                font.weight: Font.DemiBold
+                            }
+                            Label {
+                                text: qsTr("Brilho %1%").arg(Math.round(edBrightness * 100 / 255))
+                                color: Theme.textMuted
+                                font.pixelSize: Theme.fontSmall
+                            }
+                        }
+                    }
+                    Rectangle { Layout.fillWidth: true; height: 1; color: Theme.borderSubtle }
                     Label {
-                        text: qsTr("Amostras locais")
+                        text: qsTr("Cores rápidas")
                         font.pixelSize: Theme.fontSmall
                         font.weight: Font.DemiBold
                         color: Theme.textMuted
@@ -176,6 +212,7 @@ ScrollView {
                                 implicitWidth: swRow.implicitWidth + 20
                                 focusPolicy: Qt.StrongFocus
                                 Accessible.name: modelData.name
+                                enabled: canWrite && edEnabled
 
                                 onClicked: {
                                     edR = modelData.r
@@ -195,7 +232,7 @@ ScrollView {
                                     id: swRow
                                     spacing: 6
                                     Rectangle {
-                                        width: 14; height: 14; radius: 7
+                                        width: 20; height: 20; radius: 10
                                         color: Qt.rgba(modelData.r / 255, modelData.g / 255, modelData.b / 255, 1)
                                         border.width: 1; border.color: Theme.border
                                     }
@@ -225,13 +262,20 @@ ScrollView {
                     id: rightCol
                     anchors.fill: parent
                     anchors.margins: 20
-                    spacing: Theme.s16
+                    spacing: Theme.s12
 
+                    Label {
+                        text: qsTr("Cor e brilho")
+                        color: Theme.text
+                        font.pixelSize: Theme.fontSection
+                        font.weight: Font.DemiBold
+                    }
                     SettingsRow {
                         label: qsTr("Barra de luz")
                         helpText: qsTr("Ativa ou desativa a barra de luz.")
                         SenseSwitch {
                             checked: edEnabled
+                            enabled: canWrite
                             focusPolicy: Qt.StrongFocus
                             Accessible.name: qsTr("Ativar barra de luz")
                             onToggled: {
@@ -247,6 +291,7 @@ ScrollView {
                         errorText: page.hexError
                         TextField {
                             id: hexField
+                            enabled: canWrite && edEnabled
                             implicitWidth: 132
                             implicitHeight: 36
                             text: lighting.hex || "#0070FF"
@@ -276,61 +321,42 @@ ScrollView {
 
                     SliderSpinRow {
                         label: qsTr("Vermelho (R)")
+                        accentColor: "#e76a75"
                         from: 0; to: 255; value: edR
-                        controlEnabled: edEnabled
+                        controlEnabled: canWrite && edEnabled
                         onValueEdited: function(v) { edR = v; syncToController() }
                     }
                     SliderSpinRow {
                         label: qsTr("Verde (G)")
+                        accentColor: "#70c8a1"
                         from: 0; to: 255; value: edG
-                        controlEnabled: edEnabled
+                        controlEnabled: canWrite && edEnabled
                         onValueEdited: function(v) { edG = v; syncToController() }
                     }
                     SliderSpinRow {
                         label: qsTr("Azul (B)")
+                        accentColor: "#72abff"
                         from: 0; to: 255; value: edB
-                        controlEnabled: edEnabled
+                        controlEnabled: canWrite && edEnabled
                         onValueEdited: function(v) { edB = v; syncToController() }
                     }
                     SliderSpinRow {
                         label: qsTr("Brilho da barra")
                         helpText: qsTr("Intensidade da iluminação.")
                         from: 0; to: 255; value: edBrightness
-                        controlEnabled: edEnabled
+                        controlEnabled: canWrite && edEnabled
                         onValueEdited: function(v) { edBrightness = v; syncToController() }
                     }
 
-                    SettingsRow {
-                        label: qsTr("Aplicar alterações ao vivo")
-                        helpText: qsTr("Envia RGB, estado da barra e LEDs auxiliares após cada edição. Desative para editar sem enviar.")
-                        SenseSwitch {
-                            checked: controller.liveLightingPreview
-                            enabled: canWrite
-                            focusPolicy: Qt.StrongFocus
-                            Accessible.name: qsTr("Ativar prévia ao vivo de iluminação")
-                            onToggled: controller.liveLightingPreview = checked
-                        }
-                    }
 
                     Flow {
                         Layout.fillWidth: true
                         spacing: Theme.s8
                         SenseButton {
-                            text: qsTr("Aplicar iluminação")
-                            variant: "primary"
-                            iconName: "check"
-                            enabled: canWrite
-                            onClicked: controller.applyLighting()
-                        }
-                        SenseButton {
-                            text: qsTr("Reverter edições")
-                            variant: "secondary"
-                            onClicked: { controller.revertLightingEdits(); if (controller.liveLightingPreview && canWrite) controller.applyLighting() }
-                        }
-                        SenseButton {
-                            text: qsTr("Padrão do app")
+                            text: qsTr("Restaurar padrão")
                             variant: "ghost"
-                            onClicked: { controller.resetLightingDefaults(); if (controller.liveLightingPreview && canWrite) controller.applyLighting() }
+                            enabled: canWrite
+                            onClicked: { controller.resetLightingDefaults(); controller.applyLighting() }
                         }
                     }
                 }
@@ -354,7 +380,7 @@ ScrollView {
                 spacing: Theme.s16
 
                 Label {
-                    text: qsTr("LEDs auxiliares (jogador 0–7 e nível de brilho 0–2)")
+                    text: qsTr("LEDs de jogador")
                     font.pixelSize: Theme.fontSection
                     font.weight: Font.DemiBold
                     color: Theme.text
@@ -389,7 +415,8 @@ ScrollView {
                         model: 8
                         delegate: SenseButton {
                             required property int index
-                            text: index === 0 ? qsTr("0 (Desligado)") : String(index)
+                            text: index === 0 ? qsTr("Desligado") : String(index)
+                            enabled: canWrite
                             variant: edPlayerLeds === index ? "primary" : "secondary"
                             onClicked: { edPlayerLeds = index; syncToController() }
                         }
@@ -397,10 +424,11 @@ ScrollView {
                 }
 
                 SettingsRow {
-                    label: qsTr("Transição instantânea (instant)")
+                    label: qsTr("Transição instantânea")
                     helpText: qsTr("Altera o padrão sem transição.")
                     SenseSwitch {
                         checked: edInstant
+                        enabled: canWrite
                         focusPolicy: Qt.StrongFocus
                         Accessible.name: qsTr("Transição instantânea dos LEDs de jogador")
                         onToggled: { edInstant = checked; syncToController() }
@@ -408,7 +436,7 @@ ScrollView {
                 }
 
                 SettingsRow {
-                    label: qsTr("Nível numérico de brilho auxiliar (led-brightness 0–2)")
+                    label: qsTr("Brilho dos indicadores")
                     helpText: qsTr("Brilho dos indicadores de jogador.")
                     RowLayout {
                         spacing: 8
@@ -418,28 +446,13 @@ ScrollView {
                                 required property int modelData
                                 text: qsTr("Nível %1").arg(modelData)
                                 variant: edLedBrightness === modelData ? "primary" : "secondary"
+                                enabled: canWrite
                                 onClicked: { edLedBrightness = modelData; syncToController() }
                             }
                         }
                     }
                 }
 
-                Flow {
-                    Layout.fillWidth: true
-                    spacing: Theme.s8
-                    SenseButton {
-                        text: qsTr("Aplicar LEDs de jogador")
-                        variant: "secondary"
-                        enabled: canWrite
-                        onClicked: controller.applyPlayerLedsOnly()
-                    }
-                    SenseButton {
-                        text: qsTr("Aplicar brilho auxiliar")
-                        variant: "secondary"
-                        enabled: canWrite
-                        onClicked: controller.applyLedBrightnessOnly()
-                    }
-                }
             }
         }
 

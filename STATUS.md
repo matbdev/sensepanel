@@ -102,3 +102,9 @@ Estado atual: **Fases 0 a 8 concluídas** na branch `feat/sensepanel-desktop` (`
 - Replace Canvas renderer with local, hand-authored SVG shells and native QML overlays for LEDs, sticks, and input highlighting. No photographic assets.
 - Shared toolbar thumbnail and visual gallery on all nine routes; Midnight Black remains the default, selection persists. Preferences opens the same gallery.
 - QML regression checks the global preview and Image.Ready for all ten vector skins across all routes. CI and physical visual review pending at commit time.
+
+
+## 1.0.4 — direct controls and cleaner settings
+
+- Remove routine Apply buttons for lighting, audio volume, haptics and typed trigger effects. Explicit edits dispatch automatically with bounded debounce and target/session guards. Opening pages or selecting a target does not write. Profiles retain an explicit Use profile action; expert raw effects retain confirmation.
+- Improve layout hierarchy, RGB sliders, color preview and intensity semantics. Add QML regression exercising automatic volume, attenuation and trigger writes. CI of 1.0.3 completed successfully; 1.0.4 CI and hardware tests pending at commit time.

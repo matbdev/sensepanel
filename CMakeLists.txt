@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 
 project(SensePanel
-    VERSION 1.0.3
+    VERSION 1.0.4
     DESCRIPTION "Linux desktop utility for DualSense and DualSense Edge controllers"
     LANGUAGES CXX
 )
@@ -162,6 +162,7 @@ set(SENSEPANEL_QML_FILES
     qml/components/BatteryIndicator.qml
     qml/components/SettingsRow.qml
     qml/components/SliderSpinRow.qml
+    qml/components/LiveEdit.qml
     qml/components/ControllerPreview.qml
     qml/components/TriggerChart.qml
     qml/components/ConfirmationDialog.qml

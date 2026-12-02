@@ -12,6 +12,7 @@ ColumnLayout {
     property int to: 255
     property int value: 0
     property bool controlEnabled: true
+    property color accentColor: Theme.accent
     signal valueEdited(int newValue)
 
     spacing: 6
@@ -49,8 +50,8 @@ ColumnLayout {
             to: root.to
             value: root.value
             editable: true
-            implicitWidth: 108
-            implicitHeight: 36
+            implicitWidth: 92
+            implicitHeight: 32
             focusPolicy: Qt.StrongFocus
             Accessible.name: root.label
 
@@ -124,6 +125,7 @@ ColumnLayout {
         from: root.from
         to: root.to
         stepSize: 1
+        implicitHeight: 30
         snapMode: Slider.SnapAlways
         value: root.value
         focusPolicy: Qt.StrongFocus
@@ -140,7 +142,7 @@ ColumnLayout {
             x: slider.leftPadding
             y: slider.topPadding + slider.availableHeight / 2 - height / 2
             width: slider.availableWidth
-            height: 6
+            height: 5
             radius: 3
             color: Theme.surfaceRaised
             border.width: 1
@@ -150,19 +152,19 @@ ColumnLayout {
                 width: slider.visualPosition * parent.width
                 height: parent.height
                 radius: 3
-                color: slider.enabled ? Theme.accentFill : Theme.border
+                color: slider.enabled ? root.accentColor : Theme.border
             }
         }
 
         handle: Rectangle {
             x: slider.leftPadding + slider.visualPosition * (slider.availableWidth - width)
             y: slider.topPadding + slider.availableHeight / 2 - height / 2
-            width: 18
-            height: 18
-            radius: 9
-            color: slider.pressed ? Theme.accent : Theme.surfaceRaised
+            width: 16
+            height: 16
+            radius: 8
+            color: slider.pressed ? root.accentColor : Theme.surfaceRaised
             border.width: slider.visualFocus ? Theme.focusWidth : 2
-            border.color: slider.visualFocus ? Theme.focusRing : (slider.enabled ? Theme.accent : Theme.border)
+            border.color: slider.visualFocus ? Theme.focusRing : (slider.enabled ? root.accentColor : Theme.border)
         }
     }
 }
