@@ -93,9 +93,19 @@ Item {
             const mic = findChild(win.contentItem, "liveMicVolume")
             const output = findChild(win.contentItem, "liveOutputVolume")
             verify(mic !== null && output !== null)
+            const deviceCombo = findChild(win.contentItem, "deviceSelector")
+            const activitySlot = findChild(win.contentItem, "toolbarActivitySlot")
+            verify(deviceCombo && activitySlot)
+            const stableWidth = deviceCombo.width
+            const stableX = deviceCombo.mapToItem(win.contentItem, 0, 0).x
             mic.valueEdited(71)
             mic.valueEdited(72)
             output.valueEdited(111)
+            for (let i = 0; i < 20; ++i) {
+                wait(30)
+                compare(deviceCombo.width, stableWidth)
+                compare(deviceCombo.mapToItem(win.contentItem, 0, 0).x, stableX)
+            }
             tryVerify(function() {
                 const log = testAppController.diagnosticLogs.join("\n")
                 return log.indexOf("microphone-volume 72") >= 0 && log.indexOf("volume 111") >= 0
@@ -115,7 +125,17 @@ Item {
             wait(40)
             const effects = findChild(win.contentItem, "liveTriggerEffect")
             verify(effects !== null)
-            effects.activated(1)
+            tryVerify(function() { return effects.enabled }, 3000)
+            effects.popup.open()
+            tryVerify(function() { return effects.popup.visible }, 2000)
+            const list = effects.popup.contentItem
+            tryVerify(function() { return list.count === 9 && list.itemAtIndex(1) !== null }, 2000)
+            verify(effects.popup.height > 100)
+            const option = list.itemAtIndex(1)
+            compare(option.text, effects.textAt(1))
+            mouseClick(option, option.width / 2, option.height / 2)
+            tryVerify(function() { return !effects.popup.visible }, 2000)
+            tryCompare(effects, "currentIndex", 1)
             tryVerify(function() { return testAppController.diagnosticLogs.join("\n").indexOf("trigger right feedback") >= 0 }, 5000)
 
             // Leaving input page closes active input capture

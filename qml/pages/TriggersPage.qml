@@ -17,6 +17,17 @@ ScrollView {
     property bool canWrite: !!controller.selectedDevice.canWrite && !controller.cliReadOnlyFallback && !controller.profileApplyRunning
     property string selectedTarget: "right" // left | right | both
     property string effectType: "off"
+    readonly property var effectOptions: [
+        { id: "off", label: qsTr("Desligado (off)") },
+        { id: "feedback", label: qsTr("Resistência contínua (feedback)") },
+        { id: "weapon", label: qsTr("Gatilho de arma (weapon)") },
+        { id: "bow", label: qsTr("Arco com retorno (bow)") },
+        { id: "galloping", label: qsTr("Galope rítmico (galloping)") },
+        { id: "machine", label: qsTr("Vibração alternada (machine)") },
+        { id: "vibration", label: qsTr("Vibração simples (vibration)") },
+        { id: "feedback-raw", label: qsTr("10 zonas de resistência (feedback-raw)") },
+        { id: "vibration-raw", label: qsTr("10 zonas de vibração (vibration-raw)") }
+    ]
 
     // Parameter state
     property int pPosition: 2
@@ -251,29 +262,25 @@ ScrollView {
                         SenseComboBox {
                             id: effectCombo
                             objectName: "liveTriggerEffect"
-                            implicitWidth: 230
-                            implicitHeight: 36
-                            model: [
-                                { id: "off", label: qsTr("Desligado (off)") },
-                                { id: "feedback", label: qsTr("Resistência contínua (feedback)") },
-                                { id: "weapon", label: qsTr("Gatilho de arma (weapon)") },
-                                { id: "bow", label: qsTr("Arco com retorno (bow)") },
-                                { id: "galloping", label: qsTr("Galope rítmico (galloping)") },
-                                { id: "machine", label: qsTr("Vibração alternada (machine)") },
-                                { id: "vibration", label: qsTr("Vibração simples (vibration)") },
-                                { id: "feedback-raw", label: qsTr("10 zonas de resistência (feedback-raw)") },
-                                { id: "vibration-raw", label: qsTr("10 zonas de vibração (vibration-raw)") }
-                            ]
+                            implicitWidth: 250
+                            implicitHeight: 38
+                            popupMinimumWidth: 335
+                            model: page.effectOptions
                             textRole: "label"
-                            currentIndex: Math.max(0, model.findIndex(function(item) { return item.id === effectType }))
+                            valueRole: "id"
+                            currentIndex: Math.max(0, page.effectOptions.findIndex(function(item) { return item.id === page.effectType }))
                             enabled: canWrite
                             Accessible.name: qsTr("Tipo de efeito de gatilho")
                             onActivated: function(idx) {
-                                effectType = model[idx].id
+                                if (idx < 0 || idx >= page.effectOptions.length || !page.canWrite) return
+                                effectType = page.effectOptions[idx].id
                                 // Keep sensible default valid ranges on mode switch
                                 if (effectType === "weapon") { pStart = Math.max(2, Math.min(7, pStart)); pStop = Math.max(pStart + 1, Math.min(8, pStop)) }
                                 if (effectType === "bow") { pStart = Math.max(1, Math.min(7, pStart)); pStop = Math.max(pStart + 1, Math.min(8, pStop)) }
-                                if (effectType === "galloping") { pStart = Math.max(0, Math.min(8, pStart)); pStop = Math.max(pStart + 1, Math.min(9, pStop)) }
+                                if (effectType === "galloping") {
+                                    pStart = Math.max(0, Math.min(8, pStart)); pStop = Math.max(pStart + 1, Math.min(9, pStop))
+                                    pFirst = Math.max(0, Math.min(6, pFirst)); pSecond = Math.max(pFirst + 1, Math.min(7, pSecond))
+                                }
                                 if (effectType === "machine") { pStart = Math.max(1, Math.min(8, pStart)); pStop = Math.max(pStart + 1, Math.min(9, pStop)) }
                                 revalidate()
                             }

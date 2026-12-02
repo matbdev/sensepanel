@@ -132,3 +132,8 @@ Added concise English and Brazilian Portuguese READMEs, original vector banner, 
 ## Layout alignment and README cleanup
 
 Removed the overview screenshot from both landing READMEs while preserving the asset. Static QML review identified uneven button groups, compact icon alignment and narrow trigger-zone controls. Centered shared button content, aligned settings slots, tightened toolbar layout, and used responsive button grids. Added geometry regression checks for compact toolbar and navigation. Real desktop screenshot review remains pending; this is not a claim that every page is visually verified.
+
+
+## Trigger selector, stable toolbar and camo artwork
+
+Reworked shared ComboBox delegates and popup sizing; trigger options use a stable explicit model and validated mode changes. Reserved fixed toolbar widths and a persistent activity slot, and synchronized selection to stable device IDs. Replaced sparse mirrored camo blobs with asymmetric layered gray vector shapes. Added QML regression coverage for actual menu item clicks and selector geometry across queued edits. Physical and desktop visual verification remain pending until run locally; CI will validate the automated suite.
