@@ -26,7 +26,7 @@ jobs:
       - name: Validate shell scripts and presentation SVG
         run: |
           for script in scripts/*.sh; do bash -n "$script"; done
-          python3 -c 'import xml.etree.ElementTree as ET; ET.parse("docs/images/banner.svg")'
+          python3 -c 'import xml.etree.ElementTree as ET; ET.parse("docs/images/sensepanel-hero.svg")'
 
       - name: Install verified Qt 6 and build dependencies
         run: |
