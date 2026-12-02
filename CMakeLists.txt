@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 
 project(SensePanel
-    VERSION 1.0.2
+    VERSION 1.0.3
     DESCRIPTION "Linux desktop utility for DualSense and DualSense Edge controllers"
     LANGUAGES CXX
 )
@@ -181,6 +181,17 @@ set(SENSEPANEL_RESOURCES
     qml/theme/qmldir
     assets/icons/sensepanel.svg
     assets/illustrations/controller-schematic.svg
+    assets/illustrations/controllers/black.svg
+    assets/illustrations/controllers/white.svg
+    assets/illustrations/controllers/chroma-green.svg
+    assets/illustrations/controllers/galactic.svg
+    assets/illustrations/controllers/retro.svg
+    assets/illustrations/controllers/chroma-blue.svg
+    assets/illustrations/controllers/starlight.svg
+    assets/illustrations/controllers/purple.svg
+    assets/illustrations/controllers/edge.svg
+    assets/illustrations/controllers/camo.svg
+    assets/illustrations/controllers/stick.svg
 )
 
 qt_add_library(sensepanel_qml STATIC)

@@ -95,3 +95,10 @@ Estado atual: **Fases 0 a 8 concluídas** na branch `feat/sensepanel-desktop` (`
 - Replace firmware-default `lightbar on` with `lightbar off` before custom RGB, including profile application, based on upstream issues #12 and #49. Preserve explicit off in profiles.
 - Ten selectable, persistent procedural controller appearances; all artwork remains local and vector-based. Remove redundant preview captions and simplify lighting labels.
 - Regression checks cover command ordering and skin persistence. New CI and physical RGB verification remain pending at commit time.
+
+
+## 1.0.3 — reliable artwork and global appearance gallery
+
+- Replace Canvas renderer with local, hand-authored SVG shells and native QML overlays for LEDs, sticks, and input highlighting. No photographic assets.
+- Shared toolbar thumbnail and visual gallery on all nine routes; Midnight Black remains the default, selection persists. Preferences opens the same gallery.
+- QML regression checks the global preview and Image.Ready for all ten vector skins across all routes. CI and physical visual review pending at commit time.

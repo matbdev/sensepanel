@@ -29,12 +29,34 @@ Item {
             verify(testAppController.demoMode)
             compare(win.compactLayout, false)
 
+            const globalPreview = findChild(win.contentItem, "globalControllerPreview")
+            verify(globalPreview !== null)
+            compare(testAppController.settings.controllerSkin, "black")
+            tryVerify(function() { return globalPreview.artworkReady }, 3000)
+            wait(80)
+            const blackArtwork = grabImage(globalPreview)
+            verify(blackArtwork.width > 0 && blackArtwork.height > 0)
+            const skins = ["black","white","chroma-green","galactic","retro","chroma-blue","starlight","purple","edge","camo"]
+            for (let i = 0; i < skins.length; ++i) {
+                testAppController.settings.controllerSkin = skins[i]
+                tryCompare(globalPreview, "resolvedSkin", skins[i])
+                tryVerify(function() { return globalPreview.artworkReady }, 3000)
+                if (skins[i] === "white") {
+                    wait(80)
+                    const whiteArtwork = grabImage(globalPreview)
+                    verify(!blackArtwork.equals(whiteArtwork), "Black and white artwork must render differently")
+                }
+            }
+            testAppController.settings.controllerSkin = "black"
+
             // Switch across all 9 pages cleanly without errors
             const routes = ["overview", "lighting", "triggers", "audio", "haptics", "input", "profiles", "diagnostics", "preferences"]
             for (let i = 0; i < routes.length; ++i) {
                 win.activeRoute = routes[i]
                 wait(40)
                 compare(win.activeRoute, routes[i])
+                verify(globalPreview.visible)
+                verify(globalPreview.artworkReady)
             }
 
             // Leaving input page closes active input capture
