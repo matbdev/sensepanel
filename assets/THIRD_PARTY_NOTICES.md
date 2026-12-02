@@ -32,3 +32,6 @@ SensePanel links dynamically against system-installed libraries and invokes an e
 
 ## Trademark Notice
 "PlayStation", "PS5", "DualSense", and "DualSense Edge" are trademarks of Sony Interactive Entertainment Inc. SensePanel is an independent, unofficial Linux utility and is not affiliated with, endorsed by, or sponsored by Sony Interactive Entertainment Inc.
+
+## Appearance catalog
+Controller artwork is drawn locally as stylized approximations of commercially released and publicly announced colorways. No manufacturer photographs or remote image assets are bundled. Game names and edition names identify the corresponding designs and remain the property of their respective owners. See [catalog references](../docs/CONTROLLER_SKINS.md).

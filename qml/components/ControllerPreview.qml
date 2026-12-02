@@ -25,7 +25,9 @@ ColumnLayout {
     property string caption: ""
     property real previewHeight: 240
     property real maxPreviewWidth: 460
-    readonly property var validSkins: ["black","white","chroma-green","galactic","retro","chroma-blue","starlight","purple","edge","camo"]
+    readonly property var validSkins: ["black","white","chroma-green","galactic","retro","chroma-blue","starlight","purple","edge","camo","cosmic-red","nova-pink","ice-blue","volcanic-red","cobalt-blue","sterling-silver","chroma-pearl","techno-red","remix-green","rhythm-blue","edge-black","edge-retro","gow-ragnarok","hogwarts","lebron","ffxvi","spider-man-2","concord","astro-bot","astro-bot-joyful","fortnite","helldivers-2","monster-hunter-wilds","last-of-us","death-stranding-2","ghost-yotei-gold","ghost-yotei-black","gow-20","icon-blue","genshin","marathon","007-first-light","wolverine-yellow","wolverine-adamantium","gta-vi-white","lisa","gran-turismo","prism-orange","prism-green","prism-gray"]
+    readonly property var stickVariants: {"techno-red":"red","remix-green":"lime","rhythm-blue":"cyan","last-of-us":"silver","ghost-yotei-gold":"silver","ghost-yotei-black":"silver","icon-blue":"blue","genshin":"teal","wolverine-yellow":"yellow","gta-vi-white":"silver"}
+    readonly property string stickSuffix: stickVariants[resolvedSkin] ? "-" + stickVariants[resolvedSkin] : ""
     readonly property string resolvedSkin: validSkins.indexOf(skin) >= 0 ? skin : "black"
     readonly property bool artworkReady: shell.status === Image.Ready && leftStick.status === Image.Ready && rightStick.status === Image.Ready
     readonly property real level: lightbarEnabled ? Math.max(0, Math.min(1, brightness / 255)) : 0
@@ -105,7 +107,7 @@ ColumnLayout {
                 x: 121 + Math.max(-1, Math.min(1, root.leftX)) * 4
                 y: 130 + Math.max(-1, Math.min(1, root.leftY)) * 4
                 width: 48; height: 48
-                source: "qrc:/SensePanel/assets/illustrations/controllers/stick.svg"
+                source: "qrc:/SensePanel/assets/illustrations/controllers/stick" + root.stickSuffix + ".svg"
                 sourceSize.width: 144; sourceSize.height: 144
                 smooth: true
             }

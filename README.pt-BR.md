@@ -24,7 +24,7 @@ Personalize seu DualSense no Linux. Ajuste iluminação, gatilhos adaptativos, �
 | Bateria | Monitorar controles e receber alertas configuráveis de bateria baixa e limite de carga. |
 | Áudio e hápticos | Ajustar microfone, saída de áudio, volume e vibração. |
 | Teste de entrada | Visualizar botões, analógicos, gatilhos e sensores disponíveis. |
-| Personalização | Escolher aparências do controle, temas claro/escuro e perfis reutilizáveis. |
+| Personalização | Escolher entre 50 aparências do controle, temas claro/escuro e perfis reutilizáveis. |
 
 USB e Bluetooth · Configurações locais · Sem conta ou telemetria em execução · Modo demonstração isolado.
 

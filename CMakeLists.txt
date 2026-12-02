@@ -194,6 +194,53 @@ set(SENSEPANEL_RESOURCES
     assets/illustrations/controllers/edge.svg
     assets/illustrations/controllers/camo.svg
     assets/illustrations/controllers/stick.svg
+    assets/illustrations/controllers/cosmic-red.svg
+    assets/illustrations/controllers/nova-pink.svg
+    assets/illustrations/controllers/ice-blue.svg
+    assets/illustrations/controllers/volcanic-red.svg
+    assets/illustrations/controllers/cobalt-blue.svg
+    assets/illustrations/controllers/sterling-silver.svg
+    assets/illustrations/controllers/chroma-pearl.svg
+    assets/illustrations/controllers/techno-red.svg
+    assets/illustrations/controllers/remix-green.svg
+    assets/illustrations/controllers/rhythm-blue.svg
+    assets/illustrations/controllers/edge-black.svg
+    assets/illustrations/controllers/edge-retro.svg
+    assets/illustrations/controllers/gow-ragnarok.svg
+    assets/illustrations/controllers/hogwarts.svg
+    assets/illustrations/controllers/lebron.svg
+    assets/illustrations/controllers/ffxvi.svg
+    assets/illustrations/controllers/spider-man-2.svg
+    assets/illustrations/controllers/concord.svg
+    assets/illustrations/controllers/astro-bot.svg
+    assets/illustrations/controllers/astro-bot-joyful.svg
+    assets/illustrations/controllers/fortnite.svg
+    assets/illustrations/controllers/helldivers-2.svg
+    assets/illustrations/controllers/monster-hunter-wilds.svg
+    assets/illustrations/controllers/last-of-us.svg
+    assets/illustrations/controllers/death-stranding-2.svg
+    assets/illustrations/controllers/ghost-yotei-gold.svg
+    assets/illustrations/controllers/ghost-yotei-black.svg
+    assets/illustrations/controllers/gow-20.svg
+    assets/illustrations/controllers/icon-blue.svg
+    assets/illustrations/controllers/genshin.svg
+    assets/illustrations/controllers/marathon.svg
+    assets/illustrations/controllers/007-first-light.svg
+    assets/illustrations/controllers/wolverine-yellow.svg
+    assets/illustrations/controllers/wolverine-adamantium.svg
+    assets/illustrations/controllers/gta-vi-white.svg
+    assets/illustrations/controllers/lisa.svg
+    assets/illustrations/controllers/gran-turismo.svg
+    assets/illustrations/controllers/prism-orange.svg
+    assets/illustrations/controllers/prism-green.svg
+    assets/illustrations/controllers/prism-gray.svg
+    assets/illustrations/controllers/stick-red.svg
+    assets/illustrations/controllers/stick-lime.svg
+    assets/illustrations/controllers/stick-cyan.svg
+    assets/illustrations/controllers/stick-silver.svg
+    assets/illustrations/controllers/stick-blue.svg
+    assets/illustrations/controllers/stick-teal.svg
+    assets/illustrations/controllers/stick-yellow.svg
 )
 
 qt_add_library(sensepanel_qml STATIC)

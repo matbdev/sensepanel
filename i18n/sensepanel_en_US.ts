@@ -24,6 +24,18 @@
     <message><source>%1 · desatualizada</source><translation>%1 · stale</translation></message>
     <message><source>%1 · carregando</source><translation>%1 · charging</translation></message>
     <message><source>Carga completa</source><translation>Fully charged</translation></message>
+    <message><source>White</source><translation>White</translation></message>
+    <message><source>Todos</source><translation>All</translation></message>
+    <message><source>Clássicos</source><translation>Classic</translation></message>
+    <message><source>Edições limitadas</source><translation>Limited editions</translation></message>
+    <message><source>Anunciados</source><translation>Announced</translation></message>
+    <message><source>Buscar controle…</source><translation>Search controllers…</translation></message>
+    <message><source>Buscar controle</source><translation>Search controllers</translation></message>
+    <message><source>Filtrar coleção</source><translation>Filter collection</translation></message>
+    <message><source>%1 modelos</source><translation>%1 models</translation></message>
+    <message><source>Edições anunciadas, ainda não lançadas</source><translation>Announced, not yet released</translation></message>
+    <message><source>Anunciado</source><translation>Announced</translation></message>
+    <message><source>Nenhum modelo encontrado.</source><translation>No models found.</translation></message>
 </context>
 <context>
     <name>OverviewPage</name>

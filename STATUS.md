@@ -137,3 +137,8 @@ Removed the overview screenshot from both landing READMEs while preserving the a
 ## Trigger selector, stable toolbar and camo artwork
 
 Reworked shared ComboBox delegates and popup sizing; trigger options use a stable explicit model and validated mode changes. Reserved fixed toolbar widths and a persistent activity slot, and synchronized selection to stable device IDs. Replaced sparse mirrored camo blobs with asymmetric layered gray vector shapes. Added QML regression coverage for actual menu item clicks and selector geometry across queued edits. Physical and desktop visual verification remain pending until run locally; CI will validate the automated suite.
+
+
+## Expanded controller appearance catalog
+
+Added 40 locally bundled controller skins (50 total), including the publicly documented commercial editions found as of 2026-12-02 and four explicitly announced future variants. Existing preference keys are retained. Added searchable, collection-filtered, virtualized appearance grid and colored stick assets where relevant. Artwork is an original stylized approximation of product colors and motifs, not a photographic reproduction or hardware capability change. No remote runtime assets. Added catalog-wide resource and preference checks and gallery filtering tests; CI and desktop visual review are pending.

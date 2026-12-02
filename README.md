@@ -24,7 +24,7 @@ Take control of your DualSense on Linux. Customize lighting, adaptive triggers, 
 | Battery | Monitor controllers and receive configurable low-battery and charge-threshold alerts. |
 | Audio and haptics | Adjust microphone, output routing, volume and vibration. |
 | Input tester | Visualize buttons, sticks, triggers and supported sensors. |
-| Personalization | Choose controller appearances, light/dark themes and reusable profiles. |
+| Personalization | Choose from 50 controller appearances, light/dark themes and reusable profiles. |
 
 USB and Bluetooth · Local settings · No account or runtime telemetry · Isolated demo mode.
 
