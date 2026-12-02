@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/banner.svg" alt="SensePanel — Your controller. Your way." width="100%">
+<img src="docs/images/sensepanel-hero.svg" alt="SensePanel — Your controller. Your way." width="100%">
 
 <a href="https://www.kernel.org/"><img src="docs/images/badges/linux.svg" alt="Linux" height="30"></a>&nbsp;
 <a href="https://www.qt.io/"><img src="docs/images/badges/qt.svg" alt="Qt 6" height="30"></a>&nbsp;
