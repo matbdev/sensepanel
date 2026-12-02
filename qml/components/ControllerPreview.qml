@@ -37,7 +37,8 @@ ColumnLayout {
         id: viewport
         Layout.fillWidth: true
         Layout.preferredHeight: root.previewHeight
-        implicitWidth: root.maxPreviewWidth
+        Layout.minimumWidth: 0
+        Layout.preferredWidth: root.maxPreviewWidth
         Item {
             id: art
             width: 420
