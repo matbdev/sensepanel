@@ -201,7 +201,7 @@ ApplicationWindow {
 
                 Rectangle {
                     Layout.fillWidth: true
-                    height: 1
+                    Layout.preferredHeight: 1
                     color: Theme.borderSubtle
                     Layout.bottomMargin: 4
                 }

@@ -71,10 +71,10 @@ ScrollView {
                     iconName: "info"
                 }
 
-                ComboBox {
+                SenseComboBox {
                     id: scenarioBox
-                    implicitWidth: 260
-                    implicitHeight: 34
+                    implicitWidth: 280
+                    implicitHeight: 36
                     currentIndex: controller.demoScenario
                     model: [
                         qsTr("2 controles conectados (BT + USB)"),

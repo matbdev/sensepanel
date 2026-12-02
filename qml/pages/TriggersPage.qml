@@ -218,9 +218,9 @@ ScrollView {
                     SettingsRow {
                         label: qsTr("Efeito tipado")
                         helpText: qsTr("Selecione o modo documentado da CLI")
-                        ComboBox {
+                        SenseComboBox {
                             id: effectCombo
-                            implicitWidth: 210
+                            implicitWidth: 230
                             implicitHeight: 36
                             model: [
                                 { id: "off", label: qsTr("Desligado (off)") },
@@ -413,7 +413,8 @@ ScrollView {
                         Layout.fillWidth: true
                         spacing: Theme.s8
                         SenseButton {
-                            text: qsTr("Aplicar em %1").arg(selectedTarget.toUpperCase())
+                            text: selectedTarget === "left" ? qsTr("Aplicar em L2")
+                                  : (selectedTarget === "right" ? qsTr("Aplicar em R2") : qsTr("Aplicar em L2 + R2"))
                             variant: "primary"
                             iconName: "check"
                             enabled: canWrite && validation.ok

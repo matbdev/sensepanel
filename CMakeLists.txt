@@ -155,6 +155,8 @@ set(SENSEPANEL_QML_FILES
     qml/theme/Theme.qml
     qml/components/SenseIcon.qml
     qml/components/SenseButton.qml
+    qml/components/SenseComboBox.qml
+    qml/components/SenseSwitch.qml
     qml/components/StatusChip.qml
     qml/components/InlineNotice.qml
     qml/components/BatteryIndicator.qml

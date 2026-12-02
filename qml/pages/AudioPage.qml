@@ -105,7 +105,7 @@ ScrollView {
                     SettingsRow {
                         label: qsTr("Microfone habilitado (microphone on/off)")
                         helpText: qsTr("Controla o mute de hardware; o LED do botão é independente.")
-                        Switch {
+                        SenseSwitch {
                             checked: edMicEnabled
                             enabled: canWrite
                             Accessible.name: qsTr("Ativar microfone do controle")

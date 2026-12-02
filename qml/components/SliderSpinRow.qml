@@ -29,6 +29,8 @@ ColumnLayout {
                 font.pixelSize: Theme.fontBody
                 font.weight: Font.Medium
                 color: root.controlEnabled ? Theme.text : Theme.disabledText
+                wrapMode: Text.WordWrap
+                Layout.fillWidth: true
             }
             Label {
                 visible: root.helpText !== ""

@@ -218,7 +218,7 @@ ScrollView {
                     SettingsRow {
                         label: qsTr("Barra de luz")
                         helpText: qsTr("Comando separado lightbar on/off")
-                        Switch {
+                        SenseSwitch {
                             checked: edEnabled
                             focusPolicy: Qt.StrongFocus
                             Accessible.name: qsTr("Ativar barra de luz")
@@ -291,7 +291,7 @@ ScrollView {
                     SettingsRow {
                         label: qsTr("Prévia ao vivo (opcional)")
                         helpText: qsTr("Desativada por padrão. Envia cores com debounce ao mover os controles.")
-                        Switch {
+                        SenseSwitch {
                             checked: controller.liveLightingPreview
                             enabled: canWrite
                             focusPolicy: Qt.StrongFocus
@@ -387,7 +387,7 @@ ScrollView {
                 SettingsRow {
                     label: qsTr("Transição instantânea (instant)")
                     helpText: qsTr("Envia o token literal 'instant' em player-leds.")
-                    Switch {
+                    SenseSwitch {
                         checked: edInstant
                         focusPolicy: Qt.StrongFocus
                         Accessible.name: qsTr("Transição instantânea dos LEDs de jogador")

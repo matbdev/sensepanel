@@ -166,9 +166,9 @@ ScrollView {
                 anchors.margins: 14
                 spacing: 10
 
-                ComboBox {
+                SenseComboBox {
                     id: sdlCombo
-                    implicitWidth: 280
+                    implicitWidth: 290
                     implicitHeight: 36
                     model: controller.inputDevices
                     textRole: "name"
@@ -262,10 +262,19 @@ ScrollView {
                                 font.pixelSize: Theme.fontSmall
                                 color: Theme.text
                             }
-                            ProgressBar {
+                            Rectangle {
                                 Layout.fillWidth: true
-                                value: snap.l2 || 0
-                                Accessible.name: qsTr("Progresso analógico L2")
+                                Layout.preferredHeight: 10
+                                radius: 5
+                                color: Theme.surfaceRaised
+                                border.width: 1
+                                border.color: Theme.borderSubtle
+                                Rectangle {
+                                    width: parent.width * Math.max(0, Math.min(1, snap.l2 || 0))
+                                    height: parent.height
+                                    radius: 5
+                                    color: Theme.accentFill
+                                }
                             }
                         }
 
@@ -277,10 +286,19 @@ ScrollView {
                                 font.pixelSize: Theme.fontSmall
                                 color: Theme.text
                             }
-                            ProgressBar {
+                            Rectangle {
                                 Layout.fillWidth: true
-                                value: snap.r2 || 0
-                                Accessible.name: qsTr("Progresso analógico R2")
+                                Layout.preferredHeight: 10
+                                radius: 5
+                                color: Theme.surfaceRaised
+                                border.width: 1
+                                border.color: Theme.borderSubtle
+                                Rectangle {
+                                    width: parent.width * Math.max(0, Math.min(1, snap.r2 || 0))
+                                    height: parent.height
+                                    radius: 5
+                                    color: Theme.accentFill
+                                }
                             }
                         }
                     }
@@ -320,7 +338,8 @@ ScrollView {
                     }
 
                     SliderSpinRow {
-                        label: qsTr("Prévia visual de deadzone (apenas exibição, não altera o sistema)")
+                        label: qsTr("Prévia visual de deadzone")
+                        helpText: qsTr("Apenas exibição local; não altera configurações do sistema.")
                         from: 0; to: 30; value: Math.round(page.deadzone * 100)
                         unit: "%"
                         onValueEdited: function(v) { page.deadzone = v / 100.0 }
@@ -427,7 +446,7 @@ ScrollView {
                             color: Theme.text
                             Layout.fillWidth: true
                         }
-                        Switch {
+                        SenseSwitch {
                             enabled: !!snap.gyroAvailable && controller.inputTesterOpen
                             checked: !!snap.gyroEnabled
                             Accessible.name: qsTr("Habilitar leitura do giroscópio durante o teste")

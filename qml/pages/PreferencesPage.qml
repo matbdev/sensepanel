@@ -110,7 +110,7 @@ ScrollView {
                 SettingsRow {
                     label: qsTr("Movimento reduzido")
                     helpText: qsTr("Desativa transições visuais não essenciais.")
-                    Switch {
+                    SenseSwitch {
                         checked: controller.settings.reducedMotion
                         Accessible.name: qsTr("Ativar movimento reduzido")
                         onToggled: controller.settings.reducedMotion = checked
@@ -120,7 +120,7 @@ ScrollView {
                 SettingsRow {
                     label: qsTr("Alto contraste")
                     helpText: qsTr("Reforça bordas, texto e anéis de foco pelo teclado.")
-                    Switch {
+                    SenseSwitch {
                         checked: controller.settings.highContrast
                         Accessible.name: qsTr("Ativar alto contraste")
                         onToggled: controller.settings.highContrast = checked
@@ -154,7 +154,7 @@ ScrollView {
                 SettingsRow {
                     label: qsTr("Intervalo de leitura de bateria")
                     helpText: qsTr("Com recuo automático (backoff) até 30 s em caso de falha.")
-                    ComboBox {
+                    SenseComboBox {
                         implicitWidth: 120
                         implicitHeight: 36
                         model: [3, 5, 10, 15, 30]
@@ -186,7 +186,7 @@ ScrollView {
                 SettingsRow {
                     label: qsTr("Notificações de bateria baixa (opt-in)")
                     helpText: qsTr("Desativado por padrão; nunca dispara notificações em Modo Demonstração.")
-                    Switch {
+                    SenseSwitch {
                         checked: controller.settings.notificationsEnabled
                         Accessible.name: qsTr("Ativar notificações de bateria baixa")
                         onToggled: controller.settings.notificationsEnabled = checked
@@ -198,7 +198,7 @@ ScrollView {
                     helpText: controller.trayAvailable
                               ? qsTr("Mantém o app acessível pela bandeja do sistema.")
                               : qsTr("Indisponível nesta sessão (StatusNotifierItem não detectado); fechar encerra normalmente.")
-                    Switch {
+                    SenseSwitch {
                         checked: controller.settings.minimizeToTray && controller.trayAvailable
                         enabled: controller.trayAvailable
                         Accessible.name: qsTr("Minimizar para bandeja ao fechar")
@@ -209,7 +209,7 @@ ScrollView {
                 SettingsRow {
                     label: qsTr("Inicialização automática com a sessão (XDG autostart)")
                     helpText: qsTr("Gerencia apenas ~/.config/autostart/io.github.sensepanel.SensePanel.desktop.")
-                    Switch {
+                    SenseSwitch {
                         checked: controller.settings.autostartEnabled
                         Accessible.name: qsTr("Ativar inicialização automática XDG")
                         onToggled: controller.setAutostartEnabled(checked)
@@ -219,7 +219,7 @@ ScrollView {
                 SettingsRow {
                     label: qsTr("Modo Demonstração (isolado)")
                     helpText: qsTr("Usa dispositivos e armazenamento sintéticos; nunca acessa hardware real.")
-                    Switch {
+                    SenseSwitch {
                         checked: controller.demoMode
                         Accessible.name: qsTr("Alternar modo demonstração")
                         onToggled: controller.demoMode = checked

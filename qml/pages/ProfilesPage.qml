@@ -432,7 +432,7 @@ ScrollView {
                         SettingsRow {
                             label: qsTr("Autoaplicar na conexão (opt-in)")
                             helpText: qsTr("Executa no máximo uma vez por época de conexão confirmada; nunca em cada polling nem com comandos expert.")
-                            Switch {
+                            SenseSwitch {
                                 checked: !!controller.selectedAssociation.autoApplyOnConnect
                                 enabled: controller.selectedAssociation.profileId !== ""
                                 Accessible.name: qsTr("Autoaplicar perfil ao conectar")
@@ -446,7 +446,7 @@ ScrollView {
                         SettingsRow {
                             label: qsTr("Permitir alteração de microfone na autoaplicação")
                             helpText: qsTr("Desativado por padrão por privacidade.")
-                            Switch {
+                            SenseSwitch {
                                 checked: !!controller.selectedAssociation.allowMicAutoApply
                                 enabled: !!controller.selectedAssociation.autoApplyOnConnect
                                 Accessible.name: qsTr("Permitir microfone na autoaplicação")
