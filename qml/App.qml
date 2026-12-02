@@ -376,7 +376,7 @@ ApplicationWindow {
             // TOP CONTEXT BAR (always shows targeted device, connection, DEMO badge, theme, rescan)
             Rectangle {
                 id: topBar
-                readonly property bool dense: width < 980
+                readonly property bool dense: width < 1120
                 Layout.fillWidth: true
                 Layout.preferredHeight: 64
                 color: Theme.surface
@@ -398,14 +398,32 @@ ApplicationWindow {
                     // Active target device selector
                     SenseComboBox {
                         id: deviceSelector
-                        Layout.minimumWidth: 150
-                        Layout.preferredWidth: topBar.dense ? 210 : 270
-                        Layout.maximumWidth: 270
+                        objectName: "deviceSelector"
+                        readonly property int stableWidth: topBar.dense ? 210 : 270
+                        implicitWidth: stableWidth
+                        Layout.minimumWidth: stableWidth
+                        Layout.preferredWidth: stableWidth
+                        Layout.maximumWidth: stableWidth
+                        Layout.fillWidth: false
                         implicitHeight: 38
                         model: appController.deviceModel
                         textRole: "displayName"
                         valueRole: "stableId"
                         onActivated: index => appController.selectDevice(valueAt(index))
+                        function syncSelection() {
+                            const idx = indexOfValue(appController.selectedDeviceId)
+                            if (currentIndex !== idx) currentIndex = idx
+                        }
+                        onCountChanged: Qt.callLater(syncSelection)
+                        Component.onCompleted: Qt.callLater(syncSelection)
+                        Connections {
+                            target: appController
+                            function onSelectedDeviceChanged() { deviceSelector.syncSelection() }
+                        }
+                        Connections {
+                            target: appController.deviceModel
+                            function onModelReset() { Qt.callLater(deviceSelector.syncSelection) }
+                        }
                         enabled: appController.deviceModel.count > 0
                         Accessible.name: qsTr("Selecionar controle alvo")
 
@@ -421,13 +439,15 @@ ApplicationWindow {
                             required property string displayName
                             required property string transport
                             required property string shortSerial
-                            width: deviceSelector.width
-                            highlighted: appController.selectedDeviceId === stableId
+                            width: deviceSelector.popup.availableWidth
+                            height: deviceSelector.optionHeight
+                            highlighted: deviceSelector.highlightedIndex === index
                             contentItem: Label {
                                 text: "%1 · %2 · %3".arg(displayName).arg(transport).arg(shortSerial)
                                 font.pixelSize: Theme.fontSmall + 1
                                 color: Theme.text
                                 elide: Text.ElideRight
+                                verticalAlignment: Text.AlignVCenter
                             }
                             background: Rectangle {
                                 color: parent.highlighted || parent.hovered ? Theme.accentSoft : "transparent"
@@ -435,16 +455,30 @@ ApplicationWindow {
                         }
                     }
 
-                    // Live battery & status pill in top bar
-                    StatusChip {
-                        visible: appController.hasSelectedDevice
-                        readonly property var device: appController.selectedDevice
-                        readonly property string estimate: device.batteryKnown ? "~" + device.batteryPercent + "%" : "—"
-                        text: topBar.dense ? estimate : (device.batteryStale ? qsTr("%1 · desatualizada").arg(estimate)
-                              : device.batteryStatus === "charging" ? qsTr("%1 · carregando").arg(estimate)
-                              : device.batteryStatus === "full" ? qsTr("Carga completa") : estimate)
-                        kind: device.batteryStale ? "warning" : (device.batteryKnown ? "neutral" : "warning")
-                        iconName: device.batteryStatus === "charging" ? "bolt" : "battery"
+                    // Reserve the same geometry even when the reported battery state changes.
+                    Item {
+                        readonly property int slotWidth: topBar.dense ? 80 : 170
+                        Layout.minimumWidth: slotWidth
+                        Layout.preferredWidth: slotWidth
+                        Layout.maximumWidth: slotWidth
+                        Layout.preferredHeight: 28
+                        StatusChip {
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: appController.hasSelectedDevice
+                            readonly property var device: appController.selectedDevice
+                            readonly property string estimate: device.batteryKnown ? "~" + device.batteryPercent + "%" : "—"
+                            readonly property string detail: device.batteryStale ? qsTr("%1 · desatualizada").arg(estimate)
+                                : device.batteryStatus === "charging" ? qsTr("%1 · carregando").arg(estimate)
+                                : device.batteryStatus === "full" ? qsTr("Carga completa") : estimate
+                            text: topBar.dense ? estimate : detail
+                            kind: device.batteryStale ? "warning" : (device.batteryKnown ? "neutral" : "warning")
+                            iconName: device.batteryStatus === "charging" ? "bolt" : "battery"
+                            Accessible.name: detail
+                            ToolTip.visible: batteryHover.hovered
+                            ToolTip.text: detail
+                            HoverHandler { id: batteryHover }
+                        }
                     }
 
                     Item { Layout.fillWidth: true }
@@ -452,7 +486,10 @@ ApplicationWindow {
                     Button {
                         id: appearanceButton
                         objectName: "globalAppearanceButton"
-                        Layout.preferredWidth: topBar.dense ? 96 : 184
+                        readonly property int stableWidth: topBar.dense ? 96 : 184
+                        Layout.minimumWidth: stableWidth
+                        Layout.preferredWidth: stableWidth
+                        Layout.maximumWidth: stableWidth
                         Layout.preferredHeight: 48
                         padding: 4
                         focusPolicy: Qt.StrongFocus
@@ -501,12 +538,17 @@ ApplicationWindow {
                         }
                     }
 
-                    BusyIndicator {
-                        Layout.alignment: Qt.AlignVCenter
-                        visible: appController.busy
-                        running: appController.busy
-                        implicitWidth: 22
-                        implicitHeight: 22
+                    Item {
+                        objectName: "toolbarActivitySlot"
+                        Layout.minimumWidth: 22
+                        Layout.preferredWidth: 22
+                        Layout.maximumWidth: 22
+                        Layout.preferredHeight: 22
+                        BusyIndicator {
+                            anchors.fill: parent
+                            visible: appController.busy
+                            running: appController.busy
+                        }
                     }
 
                     SenseButton {
@@ -515,6 +557,9 @@ ApplicationWindow {
                         variant: "secondary"
                         objectName: "toolbarRefreshButton"
                         implicitWidth: topBar.dense ? 38 : 112
+                        Layout.minimumWidth: implicitWidth
+                        Layout.preferredWidth: implicitWidth
+                        Layout.maximumWidth: implicitWidth
                         ToolTip.visible: topBar.dense && hovered
                         ToolTip.text: qsTr("Atualizar lista de controles")
                         Accessible.name: qsTr("Atualizar lista de controles")
@@ -527,6 +572,9 @@ ApplicationWindow {
                         iconName: "theme"
                         variant: "ghost"
                         implicitWidth: 38
+                        Layout.minimumWidth: 38
+                        Layout.preferredWidth: 38
+                        Layout.maximumWidth: 38
                         ToolTip.visible: hovered
                         ToolTip.text: Theme.dark ? qsTr("Alternar para tema claro") : qsTr("Alternar para tema escuro")
                         Accessible.name: qsTr("Alternar tema claro/escuro")

@@ -4,12 +4,16 @@ import "../theme"
 
 ComboBox {
     id: control
+    property int popupMinimumWidth: 0
+    readonly property int optionHeight: 38
     implicitHeight: 36
+    leftPadding: 12
+    rightPadding: 28
+    topPadding: 0
+    bottomPadding: 0
     focusPolicy: Qt.StrongFocus
 
     contentItem: Label {
-        leftPadding: 12
-        rightPadding: control.indicator.width + 12
         text: control.displayText
         font.pixelSize: Theme.fontSmall + 1
         color: control.enabled ? Theme.text : Theme.disabledText
@@ -20,7 +24,7 @@ ComboBox {
     indicator: Canvas {
         id: arrow
         x: control.width - width - 10
-        y: control.topPadding + (control.availableHeight - height) / 2
+        y: (control.height - height) / 2
         width: 10
         height: 6
         onPaint: {
@@ -49,30 +53,40 @@ ComboBox {
     }
 
     delegate: ItemDelegate {
-        width: control.width
+        id: option
+        required property int index
+        width: control.popup.availableWidth
+        height: control.optionHeight
+        text: control.textAt(index)
         highlighted: control.highlightedIndex === index
+        padding: 10
         contentItem: Label {
-            text: control.textRole ? (Array.isArray(control.model) ? modelData[control.textRole] : model[control.textRole]) : modelData
+            text: option.text
             font.pixelSize: Theme.fontSmall + 1
-            color: highlighted ? Theme.accent : Theme.text
+            color: option.highlighted ? Theme.accent : Theme.text
             elide: Text.ElideRight
             verticalAlignment: Text.AlignVCenter
         }
         background: Rectangle {
-            color: highlighted ? Theme.accentSoft : "transparent"
+            radius: Theme.radiusControl
+            color: option.highlighted || option.hovered ? Theme.accentSoft : "transparent"
         }
     }
 
     popup: Popup {
         y: control.height + 4
-        width: control.width
-        implicitHeight: Math.min(contentItem.implicitHeight + 8, 280)
+        width: Math.max(control.width, control.popupMinimumWidth)
+        height: Math.min(control.count * control.optionHeight + 8, 280)
         padding: 4
+        margins: 8
+        clip: true
         contentItem: ListView {
+            objectName: "senseComboList"
             clip: true
-            implicitHeight: contentHeight
-            model: control.popup.visible ? control.delegateModel : null
+            model: control.delegateModel
             currentIndex: control.highlightedIndex
+            highlightMoveDuration: 0
+            boundsBehavior: Flickable.StopAtBounds
             ScrollIndicator.vertical: ScrollIndicator {}
         }
         background: Rectangle {
