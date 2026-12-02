@@ -45,6 +45,10 @@
     <message><source>Firmware</source><translation>Firmware</translation></message>
     <message><source>Versão da atualização</source><translation>Update version</translation></message>
     <message><source>Data da compilação</source><translation>Build date</translation></message>
+    <message><source>Desconecte o cabo ou o Bluetooth para deixar apenas uma conexão ativa e atualize a lista.</source><translation>Disconnect the cable or Bluetooth so only one connection is active, then refresh the list.</translation></message>
+    <message><source>Abra as instruções de permissões HID em Diagnóstico. Depois de corrigir o acesso, reconecte o controle e clique em Atualizar.</source><translation>Open the HID permission instructions in Diagnostics. After restoring access, reconnect the controller and click Refresh.</translation></message>
+    <message><source>Reconecte o controle e atualize a lista para tentar ler o serial.</source><translation>Reconnect the controller and refresh the list to read its serial.</translation></message>
+    <message><source>Escolher cor da luz</source><translation>Choose light color</translation></message>
 </context>
 <context>
     <name>LightingPage</name>
@@ -146,6 +150,10 @@
     <message><source>Atualizar</source><translation>Refresh</translation></message>
     <message><source>Abrir Diagnóstico</source><translation>Open Diagnostics</translation></message>
     <message><source>Ativar Modo Demonstração</source><translation>Enable Demo Mode</translation></message>
+    <message><source>Instale o dualsensectl e clique em Atualizar. Se já estiver instalado em outro caminho, selecione o executável em Diagnóstico.</source><translation>Install dualsensectl and click Refresh. If it is installed elsewhere, select the executable in Diagnostics.</translation></message>
+    <message><source>Confira as permissões de acesso ao controle em Diagnóstico e reconecte o cabo.</source><translation>Check controller permissions in Diagnostics and reconnect the cable.</translation></message>
+    <message><source>Conecte o controle com um cabo USB de dados ou pelo Bluetooth e clique em Atualizar.</source><translation>Connect the controller with a USB data cable or via Bluetooth, then click Refresh.</translation></message>
+    <message><source>Como instalar o dualsensectl</source><translation>How to install dualsensectl</translation></message>
 </context>
 <context>
     <name>ConfirmationDialog</name>

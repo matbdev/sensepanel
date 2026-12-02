@@ -502,7 +502,7 @@ ApplicationWindow {
                         ToolTip.visible: root.compactLayout && hovered
                         ToolTip.text: qsTr("Atualizar lista de controles")
                         Accessible.name: qsTr("Atualizar lista de controles")
-                        onClicked: appController.refreshDevices()
+                        onClicked: appController.rescanDevices()
                     }
 
                     SenseButton {
