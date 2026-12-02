@@ -122,3 +122,8 @@ Estado atual: **Fases 0 a 8 concluídas** na branch `feat/sensepanel-desktop` (`
 - Added stable and development update channels. A local Git fixture with different main and tagged revisions exercised both channels, including unavailable and prerelease tags.
 - Built the release with Qt 6.8.2 on Debian 13. All eight CTest targets passed, including detecting a CLI installed after startup. Captured the overview from the real executable in isolated demo mode at 1180×780.
 - CPack generated the DEB and TGZ. The main release job installs the Ubuntu package in a clean container, runs demo mode, attaches both packages and SHA256SUMS, and downloads the published assets for verification. Physical controller/COSMIC validation remains pending.
+
+
+## Product presentation
+
+Added concise English and Brazilian Portuguese READMEs, original vector banner, detailed guide preservation, preliminary Arch build documentation, contribution/issue templates, roadmap and scripts for real screenshot capture, screenshot tour, social preview, metadata setup and validation. Existing release automation and app icon are retained. New scripts require local execution; no new screenshots, video or physical Arch validation are claimed. Repository metadata and social preview require authorized local configuration.
