@@ -64,7 +64,7 @@ Rectangle {
                 visible: root.cliMissing
                 text: qsTr("Como instalar o dualsensectl")
                 variant: "primary"
-                onClicked: Qt.openUrlExternally("https://github.com/nowrep/dualsensectl#installation")
+                onClicked: Qt.openUrlExternally("https://github.com/nowrep/dualsensectl#dependencies")
             }
             SenseButton {
                 text: qsTr("Atualizar")
