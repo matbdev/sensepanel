@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=SensePanel
+GenericName=DualSense Controller Manager
+GenericName[pt_BR]=Gerenciador de Controles DualSense
+Comment=Manage DualSense and DualSense Edge controllers on Linux via dualsensectl
+Comment[pt_BR]=Gerencie controles DualSense e DualSense Edge no Linux via dualsensectl
+Exec=sensepanel
+Icon=io.github.sensepanel.SensePanel
+Terminal=false
+Categories=Utility;Game;
+Keywords=DualSense;Controller;Gamepad;PS5;Linux;
+StartupNotify=true
+StartupWMClass=sensepanel

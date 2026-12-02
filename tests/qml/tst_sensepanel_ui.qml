@@ -1,0 +1,92 @@
+import QtQuick
+import QtTest
+import SensePanel
+
+Item {
+    id: root
+    width: 1180
+    height: 780
+
+    Loader {
+        id: appLoader
+        active: false
+    }
+
+    TestCase {
+        name: "SensePanelUiTests"
+        when: windowShown
+
+        function test_shell_loads_and_switches_pages_and_themes() {
+            // Instantiate real App.qml window component with testAppController
+            const comp = Qt.createComponent("qrc:/SensePanel/qml/App.qml")
+            compare(comp.status, Component.Ready, comp.errorString())
+
+            const win = comp.createObject(root, { appController: testAppController })
+            verify(win !== null)
+
+            // Wait for demo devices to populate
+            tryVerify(function() { return testAppController.hasSelectedDevice }, 3000)
+            verify(testAppController.demoMode)
+            compare(win.compactLayout, false)
+
+            // Switch across all 9 pages cleanly without errors
+            const routes = ["overview", "lighting", "triggers", "audio", "haptics", "input", "profiles", "diagnostics", "preferences"]
+            for (let i = 0; i < routes.length; ++i) {
+                win.activeRoute = routes[i]
+                wait(40)
+                compare(win.activeRoute, routes[i])
+            }
+
+            // Leaving input page closes active input capture
+            win.activeRoute = "input"
+            wait(40)
+            verify(testAppController.openInputDevice(0, false))
+            verify(testAppController.inputTesterOpen)
+            win.activeRoute = "overview"
+            wait(40)
+            verify(!testAppController.inputTesterOpen)
+
+            // Verify compact responsive layout at 850x580
+            win.width = 850
+            win.height = 580
+            wait(40)
+            compare(win.compactLayout, true)
+
+            // Verify dark/light theme switching & localization switch
+            testAppController.settings.themeMode = "light"
+            wait(30)
+            verify(!testAppController.isDarkTheme)
+            testAppController.settings.themeMode = "dark"
+            wait(30)
+            verify(testAppController.isDarkTheme)
+
+            testAppController.settings.language = "en-US"
+            wait(30)
+            compare(testAppController.activeLanguage, "en-US")
+            testAppController.settings.language = "pt-BR"
+            wait(30)
+            compare(testAppController.activeLanguage, "pt-BR")
+
+            // Verify trigger validation rejects invalid cross-field ranges
+            const badWeapon = testAppController.validateTriggerSpec({
+                effect: "weapon", start: 6, stop: 4, strength: 5
+            }, false)
+            verify(!badWeapon.ok)
+
+            const goodWeapon = testAppController.validateTriggerSpec({
+                effect: "weapon", start: 2, stop: 6, strength: 5
+            }, false)
+            verify(goodWeapon.ok)
+
+            // Simulate disconnected demo scenario -> empty state cleanly handled
+            testAppController.demoScenario = 1
+            tryVerify(function() { return !testAppController.hasSelectedDevice }, 3000)
+
+            // Restore dual connected scenario
+            testAppController.demoScenario = 0
+            tryVerify(function() { return testAppController.hasSelectedDevice }, 3000)
+
+            win.destroy()
+        }
+    }
+}

@@ -1,0 +1,68 @@
+name: SensePanel CI
+
+on:
+  push:
+    branches:
+      - main
+      - "feat/**"
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build, Test, and Stage Package (Ubuntu 24.04)
+    runs-on: ubuntu-24.04
+    steps:
+      # actions/checkout@v4 (pin to exact reviewed commit SHA before production fork/release)
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install verified Qt 6 and build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential \
+            cmake \
+            ninja-build \
+            pkg-config \
+            desktop-file-utils \
+            qt6-base-dev \
+            qt6-declarative-dev \
+            qt6-svg-dev \
+            qt6-tools-dev \
+            qt6-tools-dev-tools \
+            qt6-l10n-tools \
+            qml6-module-qtquick \
+            qml6-module-qtquick-controls \
+            qml6-module-qtquick-layouts \
+            qml6-module-qtquick-templates \
+            qml6-module-qtquick-window \
+            qml6-module-qtqml \
+            qml6-module-qtqml-models \
+            qml6-module-qtqml-workerscript \
+            qml6-module-qtquick-dialogs \
+            qml6-module-qtquick-shapes \
+            qml6-module-qttest \
+            libsdl2-dev \
+            libudev-dev
+
+      - name: Configure and build (Release)
+        run: |
+          cmake --preset release
+          cmake --build --preset release
+
+      - name: Run full headless CTest suite (C++ + QML)
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QML_DISABLE_DISK_CACHE: "1"
+        run: |
+          ctest --preset release --output-on-failure
+
+      - name: Validate desktop entry and stage local install + CPack packages
+        run: |
+          desktop-file-validate packaging/io.github.sensepanel.SensePanel.desktop
+          cmake --install build/release --prefix staging/usr
+          cpack --config build/release/CPackConfig.cmake
+          ls -lh dist/
