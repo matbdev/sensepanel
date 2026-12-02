@@ -20,7 +20,9 @@ ColumnLayout {
     property double rightY: 0.0
     property double l2Progress: 0.0
     property double r2Progress: 0.0
-    property string caption: qsTr("Prévia local (desejado — não confirmado pelo hardware)")
+    property string skin: "black"
+    property string caption: ""
+    onSkinChanged: canvas.requestPaint()
 
     spacing: 8
 
@@ -68,6 +70,36 @@ ColumnLayout {
                 const btn = root.activeButtons || {}
                 const accent = Theme.accent.toString()
                 const tau = Math.PI * 2
+                // Shell, touchpad and button palettes are independent of actual RGB.
+                const palettes = {
+                    "black": {shell:["#45494e","#2b2e33","#17191d","#07090c"],pad:["#40454b","#292d31","#1a1e22"],core:["#10151c","#252e38","#111820"],key:["#454a50","#202328","#111417"],ink:"#aeb3b9"},
+                    "white": {shell:["#ffffff","#f0f2f6","#d3d9e2","#aeb7c6"],pad:["#ffffff","#eceff5","#c6cfdc"],core:["#131921","#2a323d","#0e151d"],key:["#ffffff","#e0e5eb","#b3beca"],ink:"#59697b"},
+                    "chroma-green": {shell:["#bdebd1","#91c393","#387a75","#15383f"],pad:["#c3f2ce","#a2d3a0","#6b9c78"],core:["#102c35","#365565","#16303b"],key:["#527a89","#294857","#152e39"],ink:"#e0f6fc"},
+                    "galactic": {shell:["#445451","#293c3b","#172828","#091417"],pad:["#435651","#263936","#142522"],core:["#135589","#326d9f","#562b75"],key:["#47444d","#24252f","#12151e"],ink:"#e9b6dc"},
+                    "retro": {shell:["#e1e2e5","#c5c8ce","#959aa3","#696f79"],pad:["#dce0e6","#b6bbc4","#8d929c"],core:["#3e4650","#626a76","#343b45"],key:["#464b53","#242932","#11151c"],ink:"#d1d5dc"},
+                    "chroma-blue": {shell:["#66bdff","#2876e6","#452395","#210e53"],pad:["#68c8ff","#329aff","#1b58b0"],core:["#292043","#453660","#211631"],key:["#8175b2","#453b7a","#2b2058"],ink:"#e7dafe"},
+                    "starlight": {shell:["#94e1ff","#52b9ee","#3197dc","#18609b"],pad:["#a0e0ff","#57baf0","#329ad9"],core:["#121924","#28313c","#111923"],key:["#9fdefa","#53b1e9","#287eb8"],ink:"#245c8a"},
+                    "purple": {shell:["#9376df","#6549b1","#452d92","#281765"],pad:["#9879df","#7654c0","#4d3098"],core:["#111821","#28313b","#111820"],key:["#9878d8","#6344a8","#402477"],ink:"#c4b2f0"},
+                    "edge": {shell:["#ffffff","#edf0f6","#cbd3e0","#a7b4c7"],pad:["#41464d","#20252b","#101318"],core:["#080a0f","#242b35","#080b10"],key:["#515760","#272c34","#090b0e"],ink:"#e1e7ed"},
+                    "camo": {shell:["#85878a","#696c70","#4e5156","#34363b"],pad:["#828487","#66696e","#4d5054"],core:["#10151c","#252e38","#111820"],key:["#484e56","#24292f","#111417"],ink:"#c4c9d0"}
+                }
+                const p = palettes[root.skin] || palettes.black
+                function camoPattern() {
+                    const colors = ["#414247","#9a9b9c","#53555a","#77797d"]
+                    // Deterministic original vector blotches clipped to the current shell/pad.
+                    ctx.save();ctx.clip()
+                    for(let i=0;i<50;++i){
+                        const x=(i*97+29)%440-10,y=(i*53+17)%285-5
+                        const w=12+(i*13)%32,h=9+(i*7)%24
+                        ctx.beginPath();ctx.moveTo(x-w,y)
+                        ctx.bezierCurveTo(x-w,y-h,x-w*.2,y-h*.5,x+w*.1,y-h)
+                        ctx.bezierCurveTo(x+w,y-h*1.1,x+w*.65,y-h*.2,x+w,y)
+                        ctx.bezierCurveTo(x+w,y+h,x+w*.2,y+h*.7,x-w*.2,y+h)
+                        ctx.bezierCurveTo(x-w*.8,y+h*1.1,x-w*.55,y+h*.1,x-w,y)
+                        ctx.closePath();ctx.fillStyle=colors[i%colors.length];ctx.fill()
+                    }
+                    ctx.restore()
+                }
                 function linear(x1, y1, x2, y2, stops) {
                     const g = ctx.createLinearGradient(x1, y1, x2, y2)
                     for (let i = 0; i < stops.length; ++i) g.addColorStop(stops[i][0], stops[i][1])
@@ -142,7 +174,8 @@ ColumnLayout {
                 ctx.bezierCurveTo(10,247,1,205,13,149)
                 ctx.bezierCurveTo(23,103,38,57,57,30)
                 ctx.bezierCurveTo(73,26,94,21,119,19);ctx.closePath()
-                finish(linear(0,18,0,268,[[0,"#45494e"],[.15,"#2b2e33"],[.52,"#17191d"],[1,"#07090c"]]),Theme.dark?"#59616b":"#090b0e",1.3)
+                finish(linear(0,18,0,268,[[0,p.shell[0]],[.15,p.shell[1]],[.52,p.shell[2]],[1,p.shell[3]]]),Theme.dark?"#59616b":"#090b0e",1.3)
+                if(root.skin==="camo")camoPattern()
                 // Distinct matte central lower chassis, following the grip seams.
                 ctx.beginPath();ctx.moveTo(130,27);ctx.lineTo(290,27)
                 ctx.bezierCurveTo(287,72,286,94,301,118)
@@ -154,7 +187,7 @@ ColumnLayout {
                 ctx.bezierCurveTo(94,217,83,247,70,264)
                 ctx.lineTo(58,265);ctx.bezierCurveTo(76,212,94,159,119,118)
                 ctx.bezierCurveTo(134,94,133,72,130,27);ctx.closePath()
-                finish(linear(0,85,0,266,[[0,"#10151c"],[.48,"#252e38"],[1,"#111820"]]),"#101318",1.2)
+                finish(linear(0,85,0,266,[[0,p.core[0]],[.48,p.core[1]],[1,p.core[2]]]),"#101318",1.2)
                 // Left and right shoulder seams, subtle rim lighting.
                 for(let i=0;i<2;++i){
                     ctx.save();if(i){ctx.translate(420,0);ctx.scale(-1,1)}
@@ -170,7 +203,10 @@ ColumnLayout {
                 ctx.bezierCurveTo(282,112,273,119,260,119);ctx.lineTo(160,119)
                 ctx.bezierCurveTo(147,119,138,112,136,99);ctx.lineTo(126,47)
                 ctx.bezierCurveTo(124,33,121,20,133,19);ctx.closePath()
-                finish(btn.touchpadClick?"#243e61":linear(0,17,0,119,[[0,"#40454b"],[.12,"#292d31"],[1,"#1a1e22"]]),btn.touchpadClick?accent:"#0c0f13",1.5)
+                finish(btn.touchpadClick?"#243e61":linear(0,17,0,119,[[0,p.pad[0]],[.12,p.pad[1]],[1,p.pad[2]]]),btn.touchpadClick?accent:"#0c0f13",1.5)
+                if(root.skin==="camo" && !btn.touchpadClick)camoPattern()
+                if(root.skin==="edge" && !btn.touchpadClick){ctx.save();ctx.clip();for(let y=24;y<94;y+=5)for(let x=139;x<285;x+=5)ellipse(x,y,.65,.65,"#626870");ctx.restore()}
+                if(root.skin==="galactic" && !btn.touchpadClick){line([[184,43],[201,78],[219,43]],"rgba(191,209,219,.4)",3);line([[229,43],[229,78]],"rgba(191,209,219,.4)",3)}
                 // Light rails follow the sides of the touchpad. The user-selected
                 // color is represented without substituting zero channels.
                 const level = root.lightbarEnabled ? Math.max(0,Math.min(1,root.brightness/255)) : 0
@@ -215,17 +251,17 @@ ColumnLayout {
                     ctx.beginPath();ctx.moveTo(-10,-30);ctx.quadraticCurveTo(0,-34,10,-30)
                     ctx.quadraticCurveTo(13,-23,10,-14);ctx.lineTo(0,-5);ctx.lineTo(-10,-14)
                     ctx.quadraticCurveTo(-13,-23,-10,-30);ctx.closePath()
-                    finish(active?accent:linear(0,-32,0,-6,[[0,"#454a50"],[.2,"#202328"],[1,"#111417"]]),"#06080a",1.5)
-                    polygon([[-3,-22],[0,-26],[3,-22]],active?"#fff":"#a8adb3")
+                    finish(active?accent:linear(0,-32,0,-6,[[0,p.key[0]],[.2,p.key[1]],[1,p.key[2]]]),"#06080a",1.5)
+                    polygon([[-3,-22],[0,-26],[3,-22]],active?"#fff":p.ink)
                     ctx.restore()
                 }
                 dpad(0,!!btn.dpadUp);dpad(Math.PI/2,!!btn.dpadRight);dpad(Math.PI,!!btn.dpadDown);dpad(-Math.PI/2,!!btn.dpadLeft)
                 // Face buttons with authentic triangle, circle, cross and square legends.
                 function face(x,y,symbol,active){
                     ctx.beginPath();ctx.arc(x,y,13.1,0,tau)
-                    finish(active?accent:radial(x,y,13.1,[[0,"#383c42"],[.65,"#202327"],[1,"#080b0e"]]),"#080a0d",1.2)
+                    finish(active?accent:radial(x,y,13.1,[[0,p.key[0]],[.65,p.key[1]],[1,p.key[2]]]),"#080a0d",1.2)
                     ctx.beginPath();ctx.arc(x,y,10.3,0,tau);finish(null,active?"#a8d0ff":"#565b61",.75)
-                    const ink=active?"#fff":"#aeb3b9"
+                    const ink=active?"#fff":(root.skin==="retro"?({triangle:"#75c9aa",circle:"#e49aa6",cross:"#7ea9e4",square:"#cba9d4"}[symbol]):p.ink)
                     if(symbol==="triangle")polygon([[x,y-7],[x-7,y+6],[x+7,y+6]],null,ink,1.5)
                     if(symbol==="circle"){ctx.beginPath();ctx.arc(x,y,7.2,0,tau);finish(null,ink,1.5)}
                     if(symbol==="cross"){line([[x-6,y-6],[x+6,y+6]],ink,1.6);line([[x-6,y+6],[x+6,y-6]],ink,1.6)}
@@ -244,6 +280,7 @@ ColumnLayout {
                     ctx.beginPath();ctx.arc(ox,oy,17.5,0,tau);finish(radial(ox,oy,17.5,[[0,"#252c35"],[.78,"#303946"],[1,"#414a56"]]),"#29313b",.7)
                 }
                 stick(145,154,root.leftX,root.leftY,!!btn.l3);stick(275,154,root.rightX,root.rightY,!!btn.r3)
+                if(root.skin==="edge"){pill(117,181,18,8,4,"#12151a","#060709",1);pill(285,181,18,8,4,"#12151a","#060709",1)}
                 // Sculpted center PS/home key, microphone mute key and icon.
                 ellipse(210,151,14,10,btn.ps?accent:"#141a21","#080b0e",1)
                 // Small geometric PS mark drawn as paths, not a raster/logo asset.
@@ -263,6 +300,7 @@ ColumnLayout {
     }
 
     Label {
+        visible: root.caption.length > 0
         Layout.alignment: Qt.AlignHCenter
         text: root.caption
         font.pixelSize: Theme.fontSmall

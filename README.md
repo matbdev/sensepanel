@@ -159,7 +159,9 @@ cmake --preset release
 cmake --build --preset release
 ctest --preset release --output-on-failure
 cpack --config build/release/CPackConfig.cmake -G DEB
-sudo apt install ./dist/sensepanel_1.0.1_amd64.deb
+sudo apt install ./dist/sensepanel_1.0.2_amd64.deb
 ````
 
-If the physical lightbar does not follow the preview, close Steam and other controller managers and test the installed CLI directly with `dualsensectl lightbar 255 0 0 255` and `dualsensectl player-leds 3 instant` (with exactly one controller connected). If those commands do not change the controller, the issue is below SensePanel; inspect CLI version, permissions and diagnostics instead of running the application as root.
+If the physical lightbar does not follow the preview, close Steam and other controller managers and test the installed CLI directly with `dualsensectl lightbar off` followed by `dualsensectl lightbar 255 0 0 255` and `dualsensectl player-leds 3 instant` (with exactly one controller connected). If those commands do not change the controller, the issue is below SensePanel; inspect CLI version, permissions and diagnostics instead of running the application as root.
+
+Choose a controller appearance in Preferences → Controller appearance. This is a local visual setting and does not change the hardware or its RGB color.

@@ -87,3 +87,11 @@ Estado atual: **Fases 0 a 8 concluídas** na branch `feat/sensepanel-desktop` (`
 - Replaced the generic controller schematic in the live QML preview with hand-authored, scalable front-view vector artwork based on the user’s black DualSense reference; no reference image is shipped.
 - Enabled explicit lighting edits to send automatically by default (debounced), including player LEDs and auxiliary brightness; manual mode remains available. Preserve batch errors, zero-valued RGB/brightness, and device identity when switching connections.
 - Added a fake-CLI regression for a failed RGB write followed by successful auxiliary writes. Physical RGB/LED behavior and exact visual fidelity require validation on the user's controller; CI/build status must be checked separately.
+
+
+## 1.0.2 — RGB release sequence and controller skins
+
+- Previous 1.0.1 PR CI completed successfully (build, CTest and package staging).
+- Replace firmware-default `lightbar on` with `lightbar off` before custom RGB, including profile application, based on upstream issues #12 and #49. Preserve explicit off in profiles.
+- Ten selectable, persistent procedural controller appearances; all artwork remains local and vector-based. Remove redundant preview captions and simplify lighting labels.
+- Regression checks cover command ordering and skin persistence. New CI and physical RGB verification remain pending at commit time.

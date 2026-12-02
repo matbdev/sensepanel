@@ -69,6 +69,29 @@ ScrollView {
                 }
 
                 SettingsRow {
+                    label: qsTr("Aparência do controle")
+                    SenseComboBox {
+                        id: skinSelector
+                        Layout.preferredWidth: 220
+                        textRole: "name"
+                        model: [
+                            { key: "black", name: qsTr("Midnight Black") },
+                            { key: "white", name: qsTr("Branco") },
+                            { key: "chroma-green", name: qsTr("Chroma verde") },
+                            { key: "galactic", name: qsTr("Galáctico") },
+                            { key: "retro", name: qsTr("Cinza retrô") },
+                            { key: "chroma-blue", name: qsTr("Chroma azul") },
+                            { key: "starlight", name: qsTr("Azul celeste") },
+                            { key: "purple", name: qsTr("Roxo galáctico") },
+                            { key: "edge", name: qsTr("Edge") },
+                            { key: "camo", name: qsTr("Camuflado") }
+                        ]
+                        currentIndex: Math.max(0, model.findIndex(function(item) { return item.key === controller.settings.controllerSkin }))
+                        onActivated: function(index) { controller.settings.controllerSkin = model[index].key }
+                    }
+                }
+
+                SettingsRow {
                     label: qsTr("Tema")
                     helpText: qsTr("Escuro grafite, claro porcelana ou seguir o portal do sistema.")
                     RowLayout {
