@@ -265,11 +265,15 @@ ScrollView {
                         color: Theme.text
                     }
 
-                    Flow {
+                    GridLayout {
                         Layout.fillWidth: true
-                        spacing: Theme.s8
+                        columns: width >= 390 ? 2 : 1
+                        columnSpacing: Theme.s8
+                        rowSpacing: Theme.s8
 
                         SenseButton {
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
                             text: qsTr("Escolher cor da luz")
                             variant: "primary"
                             iconName: "lighting"
@@ -277,12 +281,16 @@ ScrollView {
                             onClicked: page.navigateTo("lighting")
                         }
                         SenseButton {
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
                             text: qsTr("Atualizar dispositivos")
                             variant: "secondary"
                             iconName: "refresh"
                             onClicked: controller.rescanDevices()
                         }
                         SenseButton {
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
                             text: qsTr("Desligar gatilhos")
                             variant: "secondary"
                             iconName: "triggers"
@@ -290,6 +298,8 @@ ScrollView {
                             onClicked: controller.disableTrigger("both")
                         }
                         SenseButton {
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
                             text: qsTr("Desligar controle (BT)")
                             variant: "danger"
                             iconName: "power"

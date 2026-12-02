@@ -89,7 +89,7 @@ ScrollView {
         GridLayout {
             visible: controller.hasSelectedDevice
             Layout.fillWidth: true
-            columns: page.compact ? 1 : 2
+            columns: width >= 870 ? 2 : 1
             columnSpacing: Theme.s16
             rowSpacing: Theme.s16
 
@@ -130,11 +130,28 @@ ScrollView {
                         }
                     }
 
-                    SettingsRow {
-                        label: qsTr("Indicador do microfone")
-                        helpText: qsTr("A luz do botão pode ser ajustada separadamente.")
-                        RowLayout {
-                            spacing: 6
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: Theme.s8
+                        Label {
+                            text: qsTr("Indicador do microfone")
+                            font.pixelSize: Theme.fontBody
+                            font.weight: Font.Medium
+                            color: Theme.text
+                            Layout.fillWidth: true
+                        }
+                        Label {
+                            text: qsTr("A luz do botão pode ser ajustada separadamente.")
+                            font.pixelSize: Theme.fontSmall
+                            color: Theme.textMuted
+                            wrapMode: Text.WordWrap
+                            Layout.fillWidth: true
+                        }
+                        GridLayout {
+                            Layout.fillWidth: true
+                            columns: width >= 390 ? 3 : 2
+                            columnSpacing: Theme.s8
+                            rowSpacing: Theme.s8
                             Repeater {
                                 model: [
                                     { id: "off", label: qsTr("Desligado") },
@@ -142,6 +159,8 @@ ScrollView {
                                     { id: "pulse", label: qsTr("Pulsando") }
                                 ]
                                 delegate: SenseButton {
+                                    Layout.fillWidth: true
+                                    Layout.preferredWidth: 1
                                     required property var modelData
                                     text: modelData.label
                                     variant: edMicLed === modelData.id ? "primary" : "secondary"
@@ -155,10 +174,21 @@ ScrollView {
                         }
                     }
 
-                    SettingsRow {
-                        label: qsTr("Modo de captação")
-                        RowLayout {
-                            spacing: 6
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: Theme.s8
+                        Label {
+                            text: qsTr("Modo de captação")
+                            font.pixelSize: Theme.fontBody
+                            font.weight: Font.Medium
+                            color: Theme.text
+                            Layout.fillWidth: true
+                        }
+                        GridLayout {
+                            Layout.fillWidth: true
+                            columns: width >= 390 ? 3 : 2
+                            columnSpacing: Theme.s8
+                            rowSpacing: Theme.s8
                             Repeater {
                                 model: [
                                     { id: "chat", label: qsTr("Conversa") },
@@ -166,6 +196,8 @@ ScrollView {
                                     { id: "both", label: qsTr("Ambos") }
                                 ]
                                 delegate: SenseButton {
+                                    Layout.fillWidth: true
+                                    Layout.preferredWidth: 1
                                     required property var modelData
                                     text: modelData.label
                                     variant: edMicMode === modelData.id ? "primary" : "secondary"
@@ -222,22 +254,30 @@ ScrollView {
                             font.weight: Font.Medium
                             color: Theme.text
                         }
-                        Flow {
+                        GridLayout {
                             Layout.fillWidth: true
-                            spacing: 8
+                            columns: width >= 340 ? 2 : 1
+                            columnSpacing: Theme.s8
+                            rowSpacing: Theme.s8
                             SenseButton {
+                                Layout.fillWidth: true
+                                Layout.preferredWidth: 1
                                 text: qsTr("Alto-falante interno")
                                 variant: edSpeakerRoute === "internal" ? "primary" : "secondary"
                                 enabled: canWrite
                                 onClicked: { edSpeakerRoute = "internal"; controller.applySpeakerRoute("internal") }
                             }
                             SenseButton {
+                                Layout.fillWidth: true
+                                Layout.preferredWidth: 1
                                 text: qsTr("Fone")
                                 variant: edSpeakerRoute === "headphone" ? "primary" : "secondary"
                                 enabled: canWrite
                                 onClicked: { edSpeakerRoute = "headphone"; controller.applySpeakerRoute("headphone") }
                             }
                             SenseButton {
+                                Layout.fillWidth: true
+                                Layout.preferredWidth: 1
                                 text: qsTr("Fone mono")
                                 variant: edSpeakerRoute === "monoheadphone" ? "primary" : "secondary"
                                 enabled: canWrite && controller.monoHeadphoneSupported
@@ -246,6 +286,8 @@ ScrollView {
                                 onClicked: { edSpeakerRoute = "monoheadphone"; controller.applySpeakerRoute("monoheadphone") }
                             }
                             SenseButton {
+                                Layout.fillWidth: true
+                                Layout.preferredWidth: 1
                                 text: qsTr("Ambos")
                                 variant: edSpeakerRoute === "both" ? "primary" : "secondary"
                                 enabled: canWrite

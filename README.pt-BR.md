@@ -15,8 +15,6 @@
 
 Personalize seu DualSense no Linux. Ajuste iluminação, gatilhos adaptativos, áudio e vibração em um aplicativo desktop nativo com Qt 6, acompanhe a bateria e salve suas configurações favoritas em perfis.
 
-![Visão geral do SensePanel em modo demonstração](docs/images/overview.png)
-
 ## Destaques
 
 | Recurso | O que você pode fazer |

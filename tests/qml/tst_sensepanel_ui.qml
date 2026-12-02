@@ -132,6 +132,23 @@ Item {
             win.height = 580
             wait(40)
             compare(win.compactLayout, true)
+            const nav = findChild(win.contentItem, "nav-overview")
+            verify(nav !== null)
+            const navIcon = findChild(nav, "navIcon")
+            verify(navIcon !== null)
+            tryVerify(function() {
+                const center = navIcon.mapToItem(nav, navIcon.width / 2, navIcon.height / 2)
+                return Math.abs(center.x - nav.width / 2) <= 2 && Math.abs(center.y - nav.height / 2) <= 2
+            }, 1500)
+            for (const name of ["toolbarRefreshButton", "toolbarThemeButton"]) {
+                const button = findChild(win.contentItem, name)
+                verify(button !== null)
+                const content = findChild(button, "senseButtonContent")
+                verify(content !== null)
+                const center = content.mapToItem(button, content.width / 2, content.height / 2)
+                verify(Math.abs(center.x - button.width / 2) <= 2)
+                verify(Math.abs(center.y - button.height / 2) <= 2)
+            }
 
             // Verify dark/light theme switching & localization switch
             testAppController.settings.themeMode = "light"

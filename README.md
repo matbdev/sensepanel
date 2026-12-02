@@ -15,8 +15,6 @@
 
 Take control of your DualSense on Linux. Customize lighting, adaptive triggers, audio and vibration in a native Qt 6 desktop application, monitor battery levels, and save your favorite settings as profiles.
 
-![SensePanel overview in demo mode](docs/images/overview.png)
-
 ## Highlights
 
 | Feature | What you can do |

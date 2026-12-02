@@ -127,3 +127,8 @@ Estado atual: **Fases 0 a 8 concluídas** na branch `feat/sensepanel-desktop` (`
 ## Product presentation
 
 Added concise English and Brazilian Portuguese READMEs, original vector banner, detailed guide preservation, preliminary Arch build documentation, contribution/issue templates, roadmap and scripts for real screenshot capture, screenshot tour, social preview, metadata setup and validation. Existing release automation and app icon are retained. New scripts require local execution; no new screenshots, video or physical Arch validation are claimed. Repository metadata and social preview require authorized local configuration.
+
+
+## Layout alignment and README cleanup
+
+Removed the overview screenshot from both landing READMEs while preserving the asset. Static QML review identified uneven button groups, compact icon alignment and narrow trigger-zone controls. Centered shared button content, aligned settings slots, tightened toolbar layout, and used responsive button grids. Added geometry regression checks for compact toolbar and navigation. Real desktop screenshot review remains pending; this is not a claim that every page is visually verified.
