@@ -66,3 +66,10 @@ jobs:
           cmake --install build/release --prefix staging/usr
           cpack --config build/release/CPackConfig.cmake
           ls -lh dist/
+
+      - name: Attach the Ubuntu installer
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sensepanel-ubuntu-24.04-amd64
+          path: dist/sensepanel_*_amd64.deb
+          if-no-files-found: error

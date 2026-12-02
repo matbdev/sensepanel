@@ -62,7 +62,13 @@ sudo apt update && sudo apt install -y \
 
 ## Instalar e atualizar no Pop!_OS
 
-Com as dependências acima instaladas, execute no terminal:
+Para instalar o pacote pronto, abra **Actions → SensePanel CI**, selecione uma execução bem-sucedida da `main` e baixe **sensepanel-ubuntu-24.04-amd64** na seção **Artifacts**. Extraia o ZIP e, na pasta que contém o pacote, execute:
+
+```bash
+sudo apt install ./sensepanel_1.1.0_amd64.deb
+```
+
+Para compilar e instalar no seu diretório de usuário, com as dependências acima instaladas, execute:
 
 ```bash
 git clone https://github.com/matbdev/sensepanel.git
