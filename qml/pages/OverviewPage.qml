@@ -362,7 +362,7 @@ ScrollView {
                     Label {
                         text: qsTr("Perfil associado: %1")
                               .arg(controller.selectedAssociation.profileId
-                                   ? (controller.selectedAssociation.profileId + (controller.selectedAssociation.autoApplyOnConnect ? qsTr(" (autoaplicar ativo)") : qsTr(" (manual)")))
+                                   ? (controller.selectedAssociation.profileId + (controller.selectedAssociation.autoApplyOnConnect ? qsTr(" (ao conectar)") : qsTr(" (manual)")))
                                    : qsTr("Nenhum (padrão seguro)"))
                         font.pixelSize: Theme.fontSmall
                         color: Theme.textMuted

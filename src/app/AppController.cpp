@@ -132,7 +132,7 @@ AppController::AppController(const Options& opts, QObject* parent)
     m_livePreviewDebounce.setInterval(180);
     connect(&m_livePreviewDebounce, &QTimer::timeout, this, [this]() {
         const auto snap = currentSelectedSnapshot();
-        if (!m_liveLightingPreview || !snap.has_value() ||
+        if (!m_liveLightingPreview || profileApplyRunning() || !snap.has_value() ||
             snap->key.stableId() != m_livePreviewTarget || snap->epoch != m_livePreviewEpoch) return;
         sendLighting(false);
     });
@@ -229,6 +229,7 @@ QVariantMap AppController::selectedDeviceMap() const {
         return m;
     }
     m.insert(QStringLiteral("stableId"), snap->key.stableId());
+    m.insert(QStringLiteral("connectionEpoch"), QVariant::fromValue<qulonglong>(snap->epoch));
     m.insert(QStringLiteral("serial"), snap->key.serial);
     m.insert(QStringLiteral("shortSerial"), snap->key.shortSerialSuffix());
     m.insert(QStringLiteral("transport"), transportDisplayLabel(snap->key.transport));
@@ -614,6 +615,7 @@ void AppController::setLiveLightingPreview(bool enabled) {
 }
 
 void AppController::updateDesiredLighting(bool enabled, int r, int g, int b, int brightness, int playerLeds, bool instant, int ledBrightness) {
+    if (!m_liveLightingPreview) setLiveLightingPreview(true);
     m_desired.lighting.enabled = enabled;
     m_desired.lighting.rgb = std::array<int, 3>{qBound(0, r, 255), qBound(0, g, 255), qBound(0, b, 255)};
     m_desired.lighting.brightness = qBound(0, brightness, 255);
@@ -630,7 +632,7 @@ void AppController::updateDesiredLighting(bool enabled, int r, int g, int b, int
 void AppController::scheduleLightingPreview() {
     m_livePreviewDebounce.stop();
     const auto snap = currentSelectedSnapshot();
-    if (!m_liveLightingPreview || !snap.has_value() || !snap->canAcceptWrites() || cliReadOnlyFallback()) return;
+    if (!m_liveLightingPreview || profileApplyRunning() || !snap.has_value() || !snap->canAcceptWrites() || cliReadOnlyFallback()) return;
     m_livePreviewTarget = snap->key.stableId();
     m_livePreviewEpoch = snap->epoch;
     m_livePreviewDebounce.start();
@@ -876,8 +878,13 @@ void AppController::applyTriggerEffect(const QString& targetStr, const QVariantM
         return;
     }
 
-    activeClient()->enqueue(CommandBuilder::makeTriggerRequest(snap->key, snap->epoch, *target, spec, false),
-                            [this, tgt = *target](const CliResult& r) {
+    const auto key = snap->key;
+    const auto epoch = snap->epoch;
+    const bool demo = m_demoMode;
+    activeClient()->enqueue(CommandBuilder::makeTriggerRequest(key, epoch, *target, spec, false),
+                            [this, key, epoch, demo, tgt = *target](const CliResult& r) {
+        const auto current = currentSelectedSnapshot();
+        if (demo != m_demoMode || !current.has_value() || !(current->key == key) || current->epoch != epoch || r.status == CliStatus::Cancelled) return;
         const WriteDeliveryState nextState = (r.status == CliStatus::SentUnverified)
             ? WriteDeliveryState::SentUnverified
             : (r.status == CliStatus::Cancelled ? WriteDeliveryState::Uncertain : WriteDeliveryState::Failed);
@@ -895,10 +902,7 @@ void AppController::applyTriggerEffect(const QString& targetStr, const QVariantM
         }
         emit desiredStateChanged();
         if (nextState == WriteDeliveryState::SentUnverified) {
-            emit toastRequested(r.warning.isEmpty()
-                                    ? tr("Trigger effect sent (not hardware-verified).")
-                                    : tr("Trigger effect sent with note: %1").arg(r.warning),
-                                r.warning.isEmpty() ? QStringLiteral("success") : QStringLiteral("warning"));
+            if (!r.warning.isEmpty()) emit toastRequested(r.warning, QStringLiteral("warning"));
         } else {
             emit toastRequested(tr("Trigger write failed: %1").arg(r.message), QStringLiteral("error"));
         }
@@ -1029,10 +1033,19 @@ void AppController::applyMicMode(const QString& mode) {
 
 void AppController::applyMicVolume(int volume) {
     m_desired.audio.micVolume = qBound(0, volume, 255);
+    m_desired.audio.sync.state = WriteDeliveryState::Desired;
+    m_desired.audio.sync.lastError.clear();
     emit desiredStateChanged();
     const auto snap = currentSelectedSnapshot();
-    if (!snap.has_value() || !snap->canAcceptWrites()) return;
-    activeClient()->enqueue(CommandBuilder::makeMicrophoneVolumeRequest(snap->key, snap->epoch, *m_desired.audio.micVolume), [this](const CliResult& r) {
+    if (!snap.has_value() || !snap->canAcceptWrites() || cliReadOnlyFallback()) return;
+    auto req = CommandBuilder::makeMicrophoneVolumeRequest(snap->key, snap->epoch, *m_desired.audio.micVolume);
+    req.coalesceKey = QStringLiteral("live:%1:%2").arg(snap->key.stableId()).arg(static_cast<int>(req.operation));
+    const auto key = snap->key;
+    const auto epoch = snap->epoch;
+    const bool demo = m_demoMode;
+    activeClient()->enqueue(req, [this, key, epoch, demo](const CliResult& r) {
+        const auto current = currentSelectedSnapshot();
+        if (demo != m_demoMode || !current.has_value() || !(current->key == key) || current->epoch != epoch || r.status == CliStatus::Cancelled) return;
         m_desired.audio.sync.state = (r.status == CliStatus::SentUnverified) ? WriteDeliveryState::SentUnverified : WriteDeliveryState::Failed;
         m_desired.audio.sync.lastError = (r.status == CliStatus::SentUnverified) ? QString() : r.message;
         if (r.status == CliStatus::SentUnverified) m_desired.audio.sync.lastSentAt = QDateTime::currentDateTimeUtc();
@@ -1059,10 +1072,19 @@ void AppController::applySpeakerRoute(const QString& route) {
 
 void AppController::applyOutputVolume(int volume) {
     m_desired.audio.outputVolume = qBound(0, volume, 255);
+    m_desired.audio.sync.state = WriteDeliveryState::Desired;
+    m_desired.audio.sync.lastError.clear();
     emit desiredStateChanged();
     const auto snap = currentSelectedSnapshot();
-    if (!snap.has_value() || !snap->canAcceptWrites()) return;
-    activeClient()->enqueue(CommandBuilder::makeVolumeRequest(snap->key, snap->epoch, *m_desired.audio.outputVolume), [this](const CliResult& r) {
+    if (!snap.has_value() || !snap->canAcceptWrites() || cliReadOnlyFallback()) return;
+    auto req = CommandBuilder::makeVolumeRequest(snap->key, snap->epoch, *m_desired.audio.outputVolume);
+    req.coalesceKey = QStringLiteral("live:%1:%2").arg(snap->key.stableId()).arg(static_cast<int>(req.operation));
+    const auto key = snap->key;
+    const auto epoch = snap->epoch;
+    const bool demo = m_demoMode;
+    activeClient()->enqueue(req, [this, key, epoch, demo](const CliResult& r) {
+        const auto current = currentSelectedSnapshot();
+        if (demo != m_demoMode || !current.has_value() || !(current->key == key) || current->epoch != epoch || r.status == CliStatus::Cancelled) return;
         m_desired.audio.sync.state = (r.status == CliStatus::SentUnverified) ? WriteDeliveryState::SentUnverified : WriteDeliveryState::Failed;
         m_desired.audio.sync.lastError = (r.status == CliStatus::SentUnverified) ? QString() : r.message;
         if (r.status == CliStatus::SentUnverified) m_desired.audio.sync.lastSentAt = QDateTime::currentDateTimeUtc();
@@ -1097,15 +1119,20 @@ void AppController::applyAttenuation(int rumbleAttenuation, int triggerAttenuati
         emit toastRequested(tr("No writable controller selected."), QStringLiteral("warning"));
         return;
     }
-    activeClient()->enqueue(
-        CommandBuilder::makeAttenuationRequest(snap->key, snap->epoch, *m_desired.haptics.rumbleAttenuation, *m_desired.haptics.triggerAttenuation),
-        [this](const CliResult& r) {
+    auto req = CommandBuilder::makeAttenuationRequest(snap->key, snap->epoch, *m_desired.haptics.rumbleAttenuation, *m_desired.haptics.triggerAttenuation);
+    req.coalesceKey = QStringLiteral("live:%1:attenuation").arg(snap->key.stableId());
+    const auto key = snap->key;
+    const auto epoch = snap->epoch;
+    const bool demo = m_demoMode;
+    activeClient()->enqueue(req,
+        [this, key, epoch, demo](const CliResult& r) {
+            const auto current = currentSelectedSnapshot();
+            if (demo != m_demoMode || !current.has_value() || !(current->key == key) || current->epoch != epoch || r.status == CliStatus::Cancelled) return;
             m_desired.haptics.sync.state = (r.status == CliStatus::SentUnverified) ? WriteDeliveryState::SentUnverified : WriteDeliveryState::Failed;
             m_desired.haptics.sync.lastError = (r.status == CliStatus::SentUnverified) ? QString() : r.message;
             if (r.status == CliStatus::SentUnverified) m_desired.haptics.sync.lastSentAt = QDateTime::currentDateTimeUtc();
             emit desiredStateChanged();
-            emit toastRequested(r.status == CliStatus::SentUnverified ? tr("Haptics attenuation pair sent (unverified).") : r.message,
-                                r.status == CliStatus::SentUnverified ? QStringLiteral("success") : QStringLiteral("error"));
+            if (r.status != CliStatus::SentUnverified) emit toastRequested(r.message, QStringLiteral("error"));
         }, true);
 }
 

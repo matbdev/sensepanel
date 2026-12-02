@@ -14,7 +14,7 @@ ScrollView {
     contentWidth: availableWidth
 
     property var audio: controller.desiredAudio
-    property bool canWrite: !!controller.selectedDevice.canWrite
+    property bool canWrite: !!controller.selectedDevice.canWrite && !controller.cliReadOnlyFallback && !controller.profileApplyRunning
 
     property bool edMicEnabled: audio.micEnabled !== undefined ? audio.micEnabled : true
     property string edMicLed: audio.micLed || "off"
@@ -23,12 +23,27 @@ ScrollView {
     property string edSpeakerRoute: audio.speakerRoute || "internal"
     property int edOutputVolume: audio.outputVolume !== undefined ? audio.outputVolume : 160
 
+    LiveEdit { id: micEdit; controller: page.controller }
+    LiveEdit { id: outputEdit; controller: page.controller }
+
+    Connections {
+        target: controller
+        function onDesiredStateChanged() {
+            if (!micEdit.pending) edMicVolume = audio.micVolume !== undefined ? audio.micVolume : 128
+            if (!outputEdit.pending) edOutputVolume = audio.outputVolume !== undefined ? audio.outputVolume : 160
+            edMicEnabled = audio.micEnabled !== undefined ? audio.micEnabled : true
+            edMicLed = audio.micLed || "off"
+            edMicMode = audio.micMode || "chat"
+            edSpeakerRoute = audio.speakerRoute || "internal"
+        }
+    }
+
     ColumnLayout {
         width: Math.min(page.availableWidth - (page.compact ? 32 : 48), 1180)
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.topMargin: page.compact ? 16 : 24
-        spacing: Theme.s24
+        spacing: Theme.s20
 
         RowLayout {
             Layout.fillWidth: true
@@ -42,7 +57,7 @@ ScrollView {
                     color: Theme.text
                 }
                 Label {
-                    text: qsTr("Controles HID de microfone e roteamento de saída do controle. O SensePanel não grava áudio nem cria dispositivos de som no sistema.")
+                    text: qsTr("Ajuste o microfone e a saída de som.")
                     font.pixelSize: Theme.fontBody
                     color: Theme.textMuted
                     wrapMode: Text.WordWrap
@@ -50,8 +65,7 @@ ScrollView {
                 }
             }
             StatusChip {
-                text: audio.syncState === "sent-unverified" ? qsTr("Enviado (não verificado)")
-                      : (audio.syncState === "failed" ? qsTr("Falhou") : qsTr("Desejado"))
+                text: micEdit.pending || outputEdit.pending ? qsTr("Enviando…") : (audio.syncState === "failed" ? qsTr("Falhou") : qsTr("Ao vivo"))
                 kind: audio.syncState === "failed" ? "danger" : (audio.syncState === "sent-unverified" ? "success" : "accent")
             }
         }
@@ -65,19 +79,27 @@ ScrollView {
         }
 
         InlineNotice {
-            visible: controller.hasSelectedDevice
+            visible: controller.hasSelectedDevice && controller.selectedDevice.isBluetooth
             Layout.fillWidth: true
             kind: "info"
-            title: qsTr("Limitações de transporte USB/Bluetooth e flags compartilhadas")
-            message: qsTr("O áudio do alto-falante/P2 pelo Linux normalmente exige conexão USB e suporte de áudio do host (PipeWire/ALSA). Além disso, microphone-mode e speaker compartilham flags internas no relatório HID e podem sobrescrever uma à outra; os estados não são lidos de volta do hardware.")
+            title: qsTr("Áudio via USB")
+            message: qsTr("A saída de som geralmente requer USB. Alterar o modo do microfone pode afetar a rota de saída.")
+        }
+
+        InlineNotice {
+            visible: !!audio.lastError
+            Layout.fillWidth: true
+            kind: "error"
+            title: qsTr("Não foi possível alterar o áudio")
+            message: audio.lastError || ""
         }
 
         GridLayout {
             visible: controller.hasSelectedDevice
             Layout.fillWidth: true
             columns: page.compact ? 1 : 2
-            columnSpacing: Theme.s24
-            rowSpacing: Theme.s24
+            columnSpacing: Theme.s16
+            rowSpacing: Theme.s16
 
             // Microphone group
             Rectangle {
@@ -93,7 +115,7 @@ ScrollView {
                     id: micCol
                     anchors.fill: parent
                     anchors.margins: 20
-                    spacing: Theme.s16
+                    spacing: Theme.s12
 
                     Label {
                         text: qsTr("Microfone integrado")
@@ -103,7 +125,7 @@ ScrollView {
                     }
 
                     SettingsRow {
-                        label: qsTr("Microfone habilitado (microphone on/off)")
+                        label: qsTr("Microfone")
                         helpText: qsTr("Controla o mute de hardware; o LED do botão é independente.")
                         SenseSwitch {
                             checked: edMicEnabled
@@ -117,7 +139,7 @@ ScrollView {
                     }
 
                     SettingsRow {
-                        label: qsTr("LED do microfone (microphone-led)")
+                        label: qsTr("Indicador do microfone")
                         helpText: qsTr("Estado visual independente do mute real do microfone.")
                         RowLayout {
                             spacing: 6
@@ -142,8 +164,8 @@ ScrollView {
                     }
 
                     SettingsRow {
-                        label: qsTr("Modo de captação (microphone-mode)")
-                        helpText: qsTr("chat, asr ou both — pode interagir com a rota de saída.")
+                        label: qsTr("Modo de captação")
+                        helpText: qsTr("")
                         RowLayout {
                             spacing: 6
                             Repeater {
@@ -163,18 +185,13 @@ ScrollView {
                     }
 
                     SliderSpinRow {
-                        label: qsTr("Volume do microfone (0–255)")
+                        objectName: "liveMicVolume"
+                        label: qsTr("Volume do microfone")
                         from: 0; to: 255; value: edMicVolume
                         controlEnabled: canWrite
-                        onValueEdited: function(v) { edMicVolume = v }
+                        onValueEdited: function(v) { edMicVolume = v; micEdit.schedule(function() { controller.applyMicVolume(v) }) }
                     }
 
-                    SenseButton {
-                        text: qsTr("Aplicar volume do microfone")
-                        variant: "secondary"
-                        enabled: canWrite
-                        onClicked: controller.applyMicVolume(edMicVolume)
-                    }
                 }
             }
 
@@ -192,7 +209,7 @@ ScrollView {
                     id: outCol
                     anchors.fill: parent
                     anchors.margins: 20
-                    spacing: Theme.s16
+                    spacing: Theme.s12
 
                     Label {
                         text: qsTr("Saída de áudio")
@@ -205,7 +222,7 @@ ScrollView {
                         Layout.fillWidth: true
                         spacing: 8
                         Label {
-                            text: qsTr("Roteamento de saída (speaker)")
+                            text: qsTr("Dispositivo de saída")
                             font.pixelSize: Theme.fontBody
                             font.weight: Font.Medium
                             color: Theme.text
@@ -220,13 +237,13 @@ ScrollView {
                                 onClicked: { edSpeakerRoute = "internal"; controller.applySpeakerRoute("internal") }
                             }
                             SenseButton {
-                                text: qsTr("Fone (headphone)")
+                                text: qsTr("Fone")
                                 variant: edSpeakerRoute === "headphone" ? "primary" : "secondary"
                                 enabled: canWrite
                                 onClicked: { edSpeakerRoute = "headphone"; controller.applySpeakerRoute("headphone") }
                             }
                             SenseButton {
-                                text: qsTr("Fone mono (monoheadphone)")
+                                text: qsTr("Fone mono")
                                 variant: edSpeakerRoute === "monoheadphone" ? "primary" : "secondary"
                                 enabled: canWrite && controller.monoHeadphoneSupported
                                 ToolTip.visible: hovered && !controller.monoHeadphoneSupported
@@ -234,36 +251,23 @@ ScrollView {
                                 onClicked: { edSpeakerRoute = "monoheadphone"; controller.applySpeakerRoute("monoheadphone") }
                             }
                             SenseButton {
-                                text: qsTr("Ambos (both)")
+                                text: qsTr("Ambos")
                                 variant: edSpeakerRoute === "both" ? "primary" : "secondary"
                                 enabled: canWrite
                                 onClicked: { edSpeakerRoute = "both"; controller.applySpeakerRoute("both") }
                             }
                         }
-                        Label {
-                            visible: controller.monoHeadphoneSupported
-                            text: qsTr("Nota: 'monoheadphone' existe no código-fonte da CLI 0.7.0 (embora omitido no --help).")
-                            font.pixelSize: Theme.fontSmall
-                            color: Theme.textMuted
-                            wrapMode: Text.WordWrap
-                            Layout.fillWidth: true
-                        }
                     }
 
                     SliderSpinRow {
-                        label: qsTr("Volume de saída (0–255)")
+                        objectName: "liveOutputVolume"
+                        label: qsTr("Volume de saída")
                         helpText: qsTr("Controla o ganho combinado do alto-falante interno e fone P2.")
                         from: 0; to: 255; value: edOutputVolume
                         controlEnabled: canWrite
-                        onValueEdited: function(v) { edOutputVolume = v }
+                        onValueEdited: function(v) { edOutputVolume = v; outputEdit.schedule(function() { controller.applyOutputVolume(v) }) }
                     }
 
-                    SenseButton {
-                        text: qsTr("Aplicar volume de saída")
-                        variant: "primary"
-                        enabled: canWrite
-                        onClicked: controller.applyOutputVolume(edOutputVolume)
-                    }
                 }
             }
         }

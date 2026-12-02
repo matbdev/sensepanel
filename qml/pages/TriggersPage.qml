@@ -6,6 +6,7 @@ import "../components"
 
 ScrollView {
     id: page
+    objectName: "liveTriggersPage"
     required property var controller
     required property bool compact
     signal navigateTo(string route)
@@ -13,9 +14,9 @@ ScrollView {
     clip: true
     contentWidth: availableWidth
 
-    property bool canWrite: !!controller.selectedDevice.canWrite
+    property bool canWrite: !!controller.selectedDevice.canWrite && !controller.cliReadOnlyFallback && !controller.profileApplyRunning
     property string selectedTarget: "right" // left | right | both
-    property string effectType: "feedback"
+    property string effectType: "off"
 
     // Parameter state
     property int pPosition: 2
@@ -58,9 +59,32 @@ ScrollView {
 
     property var validation: controller.validateTriggerSpec(currentSpec(), false)
 
+    LiveEdit { id: triggerEdit; controller: page.controller; interval: 220 }
+
     function revalidate() {
         validation = controller.validateTriggerSpec(currentSpec(), false)
+        triggerEdit.cancel()
+        if (!canWrite || !validation.ok) return
+        const target = selectedTarget
+        const spec = currentSpec()
+        spec.zones = pZones.slice()
+        triggerEdit.schedule(function() { controller.applyTriggerEffect(target, spec) })
     }
+    function loadTarget(target) {
+        // Finish an intentional edit on the previous trigger, never send just by selecting a target.
+        triggerEdit.flush()
+        selectedTarget = target
+        const s = target === "left" ? controller.desiredTriggers.left : controller.desiredTriggers.right
+        if (!s) return
+        effectType = s.effect || "off"
+        pPosition = s.position; pStart = s.start; pStop = s.stop; pStrength = s.strength
+        pSnap = s.snap; pFirst = s.first; pSecond = s.second
+        pA = s.a; pB = s.b; pAmplitude = s.amplitude; pFrequency = s.frequency; pPeriod = s.period
+        pZones = s.zones && s.zones.length === 10 ? Array.from(s.zones) : [0,0,0,0,0,0,0,0,0,0]
+        validation = controller.validateTriggerSpec(currentSpec(), false)
+    }
+    Component.onCompleted: loadTarget(selectedTarget)
+    onVisibleChanged: { if (visible && triggerEdit && !triggerEdit.pending) loadTarget(selectedTarget) }
 
     function schematicZones() {
         if (effectType === "feedback-raw" || effectType === "vibration-raw") {
@@ -120,7 +144,7 @@ ScrollView {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
         anchors.topMargin: page.compact ? 16 : 24
-        spacing: Theme.s24
+        spacing: Theme.s20
 
         RowLayout {
             Layout.fillWidth: true
@@ -128,13 +152,13 @@ ScrollView {
                 Layout.fillWidth: true
                 spacing: 2
                 Label {
-                    text: qsTr("Gatilhos adaptativos (L2 / R2)")
+                    text: qsTr("Gatilhos adaptativos")
                     font.pixelSize: Theme.fontPageTitle
                     font.weight: Font.DemiBold
                     color: Theme.text
                 }
                 Label {
-                    text: qsTr("Todos os efeitos tipados com validação imediata. Nunca há escrita automática ao mover controles deslizantes.")
+                    text: qsTr("Escolha um efeito e ajuste a resistência em tempo real.")
                     font.pixelSize: Theme.fontBody
                     color: Theme.textMuted
                     wrapMode: Text.WordWrap
@@ -142,9 +166,7 @@ ScrollView {
                 }
             }
             StatusChip {
-                text: qsTr("L2: %1 · R2: %2")
-                      .arg(controller.desiredTriggers.leftSyncState || "unset")
-                      .arg(controller.desiredTriggers.rightSyncState || "unset")
+                text: triggerEdit.pending ? qsTr("Enviando…") : qsTr("Ao vivo")
                 kind: "neutral"
             }
         }
@@ -157,12 +179,20 @@ ScrollView {
             onEnableDemoClicked: controller.demoMode = true
         }
 
+        InlineNotice {
+            visible: !!controller.desiredTriggers.leftError || !!controller.desiredTriggers.rightError
+            Layout.fillWidth: true
+            kind: "error"
+            title: qsTr("Não foi possível alterar os gatilhos")
+            message: [controller.desiredTriggers.leftError, controller.desiredTriggers.rightError].filter(function(value) { return !!value }).join("\n")
+        }
+
         GridLayout {
             visible: controller.hasSelectedDevice
             Layout.fillWidth: true
             columns: page.compact ? 1 : 2
-            columnSpacing: Theme.s24
-            rowSpacing: Theme.s24
+            columnSpacing: Theme.s16
+            rowSpacing: Theme.s16
 
             // Left: Target + Effect + Parameter controls
             Rectangle {
@@ -178,7 +208,7 @@ ScrollView {
                     id: editorCol
                     anchors.fill: parent
                     anchors.margins: 20
-                    spacing: Theme.s16
+                    spacing: Theme.s12
 
                     // Segmented target selector
                     ColumnLayout {
@@ -197,29 +227,30 @@ ScrollView {
                                 Layout.fillWidth: true
                                 text: qsTr("Esquerdo (L2)")
                                 variant: selectedTarget === "left" ? "primary" : "secondary"
-                                onClicked: selectedTarget = "left"
+                                onClicked: loadTarget("left")
                             }
                             SenseButton {
                                 Layout.fillWidth: true
                                 text: qsTr("Direito (R2)")
                                 variant: selectedTarget === "right" ? "primary" : "secondary"
-                                onClicked: selectedTarget = "right"
+                                onClicked: loadTarget("right")
                             }
                             SenseButton {
                                 Layout.fillWidth: true
                                 text: qsTr("Ambos")
                                 variant: selectedTarget === "both" ? "primary" : "secondary"
-                                onClicked: selectedTarget = "both"
+                                onClicked: loadTarget("both")
                             }
                         }
                     }
 
                     // Effect selector
                     SettingsRow {
-                        label: qsTr("Efeito tipado")
-                        helpText: qsTr("Selecione o modo documentado da CLI")
+                        label: qsTr("Efeito")
+                        helpText: ""
                         SenseComboBox {
                             id: effectCombo
+                            objectName: "liveTriggerEffect"
                             implicitWidth: 230
                             implicitHeight: 36
                             model: [
@@ -234,7 +265,8 @@ ScrollView {
                                 { id: "vibration-raw", label: qsTr("10 zonas de vibração (vibration-raw)") }
                             ]
                             textRole: "label"
-                            currentIndex: 1
+                            currentIndex: Math.max(0, model.findIndex(function(item) { return item.id === effectType }))
+                            enabled: canWrite
                             Accessible.name: qsTr("Tipo de efeito de gatilho")
                             onActivated: function(idx) {
                                 effectType = model[idx].id
@@ -253,6 +285,7 @@ ScrollView {
                         visible: effectType === "feedback" || effectType === "vibration"
                         label: qsTr("Posição inicial")
                         from: 0; to: 9; value: pPosition
+                        controlEnabled: canWrite
                         onValueEdited: function(v) { pPosition = v; revalidate() }
                     }
                     SliderSpinRow {
@@ -261,6 +294,7 @@ ScrollView {
                         from: effectType === "weapon" ? 2 : (effectType === "galloping" ? 0 : 1)
                         to: (effectType === "galloping" || effectType === "machine") ? 8 : 7
                         value: pStart
+                        controlEnabled: canWrite
                         onValueEdited: function(v) { pStart = v; revalidate() }
                     }
                     SliderSpinRow {
@@ -269,48 +303,56 @@ ScrollView {
                         from: effectType === "weapon" ? 3 : (effectType === "galloping" ? 1 : 2)
                         to: (effectType === "galloping" || effectType === "machine") ? 9 : 8
                         value: pStop
+                        controlEnabled: canWrite
                         onValueEdited: function(v) { pStop = v; revalidate() }
                     }
                     SliderSpinRow {
                         visible: effectType === "feedback" || effectType === "weapon" || effectType === "bow"
                         label: qsTr("Força (strength)")
                         from: 1; to: 8; value: pStrength
+                        controlEnabled: canWrite
                         onValueEdited: function(v) { pStrength = v; revalidate() }
                     }
                     SliderSpinRow {
                         visible: effectType === "bow"
                         label: qsTr("Força de retorno (snap)")
                         from: 1; to: 8; value: pSnap
+                        controlEnabled: canWrite
                         onValueEdited: function(v) { pSnap = v; revalidate() }
                     }
                     SliderSpinRow {
                         visible: effectType === "galloping"
                         label: qsTr("Primeiro passo (first)")
                         from: 0; to: 6; value: pFirst
+                        controlEnabled: canWrite
                         onValueEdited: function(v) { pFirst = v; revalidate() }
                     }
                     SliderSpinRow {
                         visible: effectType === "galloping"
                         label: qsTr("Segundo passo (second > first)")
                         from: 1; to: 7; value: pSecond
+                        controlEnabled: canWrite
                         onValueEdited: function(v) { pSecond = v; revalidate() }
                     }
                     SliderSpinRow {
                         visible: effectType === "machine"
                         label: qsTr("Força A (0–7)")
                         from: 0; to: 7; value: pA
+                        controlEnabled: canWrite
                         onValueEdited: function(v) { pA = v; revalidate() }
                     }
                     SliderSpinRow {
                         visible: effectType === "machine"
                         label: qsTr("Força B (0–7)")
                         from: 0; to: 7; value: pB
+                        controlEnabled: canWrite
                         onValueEdited: function(v) { pB = v; revalidate() }
                     }
                     SliderSpinRow {
                         visible: effectType === "vibration"
                         label: qsTr("Amplitude (1–8)")
                         from: 1; to: 8; value: pAmplitude
+                        controlEnabled: canWrite
                         onValueEdited: function(v) { pAmplitude = v; revalidate() }
                     }
                     SliderSpinRow {
@@ -318,12 +360,14 @@ ScrollView {
                         label: qsTr("Frequência (1–255)")
                         helpText: effectType === "galloping" ? qsTr("Recomendado <= 8 para galope estável.") : ""
                         from: 1; to: 255; value: pFrequency
+                        controlEnabled: canWrite
                         onValueEdited: function(v) { pFrequency = v; revalidate() }
                     }
                     SliderSpinRow {
                         visible: effectType === "machine"
                         label: qsTr("Período (0–255)")
                         from: 0; to: 255; value: pPeriod
+                        controlEnabled: canWrite
                         onValueEdited: function(v) { pPeriod = v; revalidate() }
                     }
 
@@ -344,16 +388,19 @@ ScrollView {
                             }
                             SenseButton {
                                 text: qsTr("Zerar")
+                                enabled: canWrite
                                 variant: "ghost"
                                 onClicked: { pZones = [0,0,0,0,0,0,0,0,0,0]; revalidate() }
                             }
                             SenseButton {
                                 text: qsTr("Rampa")
+                                enabled: canWrite
                                 variant: "ghost"
                                 onClicked: { pZones = [0,1,2,3,4,5,6,7,8,8]; revalidate() }
                             }
                             SenseButton {
                                 text: qsTr("Tudo 4")
+                                enabled: canWrite
                                 variant: "ghost"
                                 onClicked: { pZones = [4,4,4,4,4,4,4,4,4,4]; revalidate() }
                             }
@@ -379,6 +426,7 @@ ScrollView {
                                     SpinBox {
                                         from: 0; to: 8
                                         value: pZones[index]
+                                        enabled: canWrite
                                         implicitWidth: 74
                                         implicitHeight: 32
                                         Accessible.name: qsTr("Zona %1").arg(index)
@@ -413,30 +461,10 @@ ScrollView {
                         Layout.fillWidth: true
                         spacing: Theme.s8
                         SenseButton {
-                            text: selectedTarget === "left" ? qsTr("Aplicar em L2")
-                                  : (selectedTarget === "right" ? qsTr("Aplicar em R2") : qsTr("Aplicar em L2 + R2"))
-                            variant: "primary"
-                            iconName: "check"
-                            enabled: canWrite && validation.ok
-                            onClicked: controller.applyTriggerEffect(selectedTarget, currentSpec())
-                        }
-                        SenseButton {
-                            text: qsTr("Desativar L2")
+                            text: qsTr("Desativar todos os efeitos")
                             variant: "secondary"
                             enabled: canWrite
-                            onClicked: controller.disableTrigger("left")
-                        }
-                        SenseButton {
-                            text: qsTr("Desativar R2")
-                            variant: "secondary"
-                            enabled: canWrite
-                            onClicked: controller.disableTrigger("right")
-                        }
-                        SenseButton {
-                            text: qsTr("Desativar ambos")
-                            variant: "secondary"
-                            enabled: canWrite
-                            onClicked: controller.disableTrigger("both")
+                            onClicked: { triggerEdit.cancel(); controller.disableTrigger("both"); loadTarget(selectedTarget) }
                         }
                     }
                 }
@@ -464,8 +492,8 @@ ScrollView {
 
                         Label {
                             text: effectType === "feedback-raw" || effectType === "vibration-raw"
-                                  ? qsTr("Zonas editáveis (clique nas barras ou use os campos numéricos)")
-                                  : qsTr("Esquema ilustrativo do efeito")
+                                  ? qsTr("Zonas de intensidade")
+                                  : qsTr("Curva de intensidade")
                             font.pixelSize: Theme.fontSection
                             font.weight: Font.DemiBold
                             color: Theme.text
@@ -475,7 +503,7 @@ ScrollView {
 
                         TriggerChart {
                             zones: page.schematicZones()
-                            editable: effectType === "feedback-raw" || effectType === "vibration-raw"
+                            editable: canWrite && (effectType === "feedback-raw" || effectType === "vibration-raw")
                             onZoneEdited: function(idx, val) {
                                 const copy = pZones.slice()
                                 copy[idx] = val
@@ -495,7 +523,7 @@ ScrollView {
                         playerLedBits: controller.playerLedBitmask(controller.desiredLighting.playerLeds || 0)
                         playerLedBrightness: controller.desiredLighting.ledBrightness || 0
                             highlightTrigger: selectedTarget
-                            caption: qsTr("Alvo selecionado destacado: %1").arg(selectedTarget.toUpperCase())
+                            previewHeight: 210
                         }
                     }
                 }

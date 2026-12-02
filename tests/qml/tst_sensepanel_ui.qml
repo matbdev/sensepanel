@@ -59,6 +59,37 @@ Item {
                 verify(globalPreview.artworkReady)
             }
 
+            // Explicit edits send automatically; consecutive slider edits coalesce.
+            win.activeRoute = "audio"
+            wait(40)
+            const mic = findChild(win.contentItem, "liveMicVolume")
+            const output = findChild(win.contentItem, "liveOutputVolume")
+            verify(mic !== null && output !== null)
+            mic.valueEdited(71)
+            mic.valueEdited(72)
+            output.valueEdited(111)
+            tryVerify(function() {
+                const log = testAppController.diagnosticLogs.join("\n")
+                return log.indexOf("microphone-volume 72") >= 0 && log.indexOf("volume 111") >= 0
+            }, 5000)
+            verify(testAppController.diagnosticLogs.join("\n").indexOf("microphone-volume 71") < 0)
+
+            win.activeRoute = "haptics"
+            wait(40)
+            const rumble = findChild(win.contentItem, "liveRumbleIntensity")
+            const triggerIntensity = findChild(win.contentItem, "liveTriggerIntensity")
+            verify(rumble !== null && triggerIntensity !== null)
+            rumble.valueEdited(5)
+            triggerIntensity.valueEdited(4)
+            tryVerify(function() { return testAppController.diagnosticLogs.join("\n").indexOf("attenuation 2 3") >= 0 }, 5000)
+
+            win.activeRoute = "triggers"
+            wait(40)
+            const effects = findChild(win.contentItem, "liveTriggerEffect")
+            verify(effects !== null)
+            effects.activated(1)
+            tryVerify(function() { return testAppController.diagnosticLogs.join("\n").indexOf("trigger right feedback") >= 0 }, 5000)
+
             // Leaving input page closes active input capture
             win.activeRoute = "input"
             wait(40)
