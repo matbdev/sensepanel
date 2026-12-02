@@ -267,7 +267,7 @@ ScrollView {
 
                     GridLayout {
                         Layout.fillWidth: true
-                        columns: width >= 340 ? 2 : 1
+                        columns: width >= 390 ? 2 : 1
                         columnSpacing: Theme.s8
                         rowSpacing: Theme.s8
 

@@ -229,6 +229,10 @@ ApplicationWindow {
 
         Layout.fillWidth: true
         implicitHeight: 40
+        leftPadding: 6
+        rightPadding: 6
+        topPadding: 4
+        bottomPadding: 4
         focusPolicy: Qt.StrongFocus
         Accessible.role: Accessible.MenuItem
         Accessible.name: text
@@ -244,7 +248,7 @@ ApplicationWindow {
         }
 
         contentItem: RowLayout {
-            spacing: 12
+            spacing: root.compactLayout ? 0 : 12
             Item { visible: !root.compactLayout; Layout.preferredWidth: 4 }
             Item { visible: root.compactLayout; Layout.fillWidth: true }
             SenseIcon {
@@ -372,14 +376,15 @@ ApplicationWindow {
             // TOP CONTEXT BAR (always shows targeted device, connection, DEMO badge, theme, rescan)
             Rectangle {
                 id: topBar
+                readonly property bool dense: width < 980
                 Layout.fillWidth: true
                 Layout.preferredHeight: 64
                 color: Theme.surface
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: root.compactLayout ? 16 : 24
-                    anchors.rightMargin: root.compactLayout ? 16 : 24
+                    anchors.leftMargin: topBar.dense ? 16 : 24
+                    anchors.rightMargin: topBar.dense ? 16 : 24
                     spacing: 12
 
                     // Persistent DEMO stamp whenever demoMode is active (P14)
@@ -394,7 +399,7 @@ ApplicationWindow {
                     SenseComboBox {
                         id: deviceSelector
                         Layout.minimumWidth: 150
-                        Layout.preferredWidth: root.compactLayout ? 210 : 270
+                        Layout.preferredWidth: topBar.dense ? 210 : 270
                         Layout.maximumWidth: 270
                         implicitHeight: 38
                         model: appController.deviceModel
@@ -435,7 +440,7 @@ ApplicationWindow {
                         visible: appController.hasSelectedDevice
                         readonly property var device: appController.selectedDevice
                         readonly property string estimate: device.batteryKnown ? "~" + device.batteryPercent + "%" : "—"
-                        text: root.compactLayout ? estimate : (device.batteryStale ? qsTr("%1 · desatualizada").arg(estimate)
+                        text: topBar.dense ? estimate : (device.batteryStale ? qsTr("%1 · desatualizada").arg(estimate)
                               : device.batteryStatus === "charging" ? qsTr("%1 · carregando").arg(estimate)
                               : device.batteryStatus === "full" ? qsTr("Carga completa") : estimate)
                         kind: device.batteryStale ? "warning" : (device.batteryKnown ? "neutral" : "warning")
@@ -447,7 +452,7 @@ ApplicationWindow {
                     Button {
                         id: appearanceButton
                         objectName: "globalAppearanceButton"
-                        Layout.preferredWidth: root.compactLayout ? 96 : 184
+                        Layout.preferredWidth: topBar.dense ? 96 : 184
                         Layout.preferredHeight: 48
                         padding: 4
                         focusPolicy: Qt.StrongFocus
@@ -480,7 +485,7 @@ ApplicationWindow {
                                 playerLedBrightness: (root.appController.desiredLighting.ledBrightness !== undefined ? root.appController.desiredLighting.ledBrightness : 0)
                             }
                             Label {
-                                visible: !root.compactLayout
+                                visible: !topBar.dense
                                 Layout.fillWidth: true
                                 text: root.selectedSkinName
                                 color: Theme.text
@@ -505,12 +510,12 @@ ApplicationWindow {
                     }
 
                     SenseButton {
-                        text: root.compactLayout ? "" : qsTr("Atualizar")
+                        text: topBar.dense ? "" : qsTr("Atualizar")
                         iconName: "refresh"
                         variant: "secondary"
                         objectName: "toolbarRefreshButton"
-                        implicitWidth: root.compactLayout ? 38 : 112
-                        ToolTip.visible: root.compactLayout && hovered
+                        implicitWidth: topBar.dense ? 38 : 112
+                        ToolTip.visible: topBar.dense && hovered
                         ToolTip.text: qsTr("Atualizar lista de controles")
                         Accessible.name: qsTr("Atualizar lista de controles")
                         onClicked: appController.rescanDevices()

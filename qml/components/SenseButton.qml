@@ -58,7 +58,7 @@ Button {
             id: contentRow
             objectName: "senseButtonContent"
             anchors.centerIn: parent
-            width: Math.min(parent.width, implicitWidth)
+            width: Math.max(0, Math.min(parent.width, implicitWidth))
             spacing: 8
 
             SenseIcon {
