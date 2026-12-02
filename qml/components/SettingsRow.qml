@@ -14,8 +14,10 @@ ColumnLayout {
     Layout.fillWidth: true
 
     GridLayout {
+        id: settingsGrid
         Layout.fillWidth: true
-        columns: width - slotContainer.implicitWidth >= 190 ? 2 : 1
+        Layout.minimumWidth: 0
+        columns: root.width - slotContainer.implicitWidth >= 190 ? 2 : 1
         columnSpacing: Theme.s16
         rowSpacing: Theme.s8
 
@@ -43,7 +45,7 @@ ColumnLayout {
 
         RowLayout {
             id: slotContainer
-            Layout.alignment: Qt.AlignVCenter
+            Layout.alignment: settingsGrid.columns === 2 ? (Qt.AlignRight | Qt.AlignVCenter) : Qt.AlignLeft
             spacing: Theme.s8
         }
     }

@@ -9,7 +9,12 @@ Button {
     property string iconName: ""
 
     implicitHeight: 38
-    implicitWidth: Math.max(88, contentRow.implicitWidth + 28)
+    implicitWidth: text.length === 0 && iconName !== "" ? 38 : Math.max(88, contentRow.implicitWidth + 24)
+    padding: 10
+    leftPadding: 10
+    rightPadding: 10
+    topPadding: 5
+    bottomPadding: 5
     focusPolicy: Qt.StrongFocus
     Accessible.role: Accessible.Button
     Accessible.name: text
@@ -45,31 +50,45 @@ Button {
         }
     }
 
-    contentItem: RowLayout {
-        id: contentRow
-        spacing: 8
-        Item { Layout.fillWidth: true }
-        SenseIcon {
-            visible: control.iconName !== ""
-            name: control.iconName
-            size: 16
-            color: {
-                if (!control.enabled) return Theme.disabledText
-                if (variant === "primary" || variant === "danger") return Theme.accentText
-                return Theme.text
+    contentItem: Item {
+        implicitWidth: contentRow.implicitWidth
+        implicitHeight: contentRow.implicitHeight
+
+        RowLayout {
+            id: contentRow
+            objectName: "senseButtonContent"
+            anchors.centerIn: parent
+            width: Math.min(parent.width, implicitWidth)
+            spacing: 8
+
+            SenseIcon {
+                visible: control.iconName !== ""
+                name: control.iconName
+                size: 16
+                Layout.alignment: Qt.AlignVCenter
+                color: {
+                    if (!control.enabled) return Theme.disabledText
+                    if (control.variant === "primary" || control.variant === "danger") return Theme.accentText
+                    return Theme.text
+                }
+            }
+            Label {
+                visible: control.text.length > 0
+                text: control.text
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                Layout.alignment: Qt.AlignVCenter
+                font.pixelSize: Theme.fontBody
+                font.weight: control.variant === "primary" ? Font.DemiBold : Font.Medium
+                elide: Text.ElideRight
+                color: {
+                    if (!control.enabled) return Theme.disabledText
+                    if (control.variant === "primary" || control.variant === "danger") return Theme.accentText
+                    return Theme.text
+                }
+                verticalAlignment: Text.AlignVCenter
+                horizontalAlignment: Text.AlignHCenter
             }
         }
-        Label {
-            text: control.text
-            font.pixelSize: Theme.fontBody
-            font.weight: variant === "primary" ? Font.DemiBold : Font.Medium
-            color: {
-                if (!control.enabled) return Theme.disabledText
-                if (variant === "primary" || variant === "danger") return Theme.accentText
-                return Theme.text
-            }
-            verticalAlignment: Text.AlignVCenter
-        }
-        Item { Layout.fillWidth: true }
     }
 }

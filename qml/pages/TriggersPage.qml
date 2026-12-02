@@ -190,7 +190,7 @@ ScrollView {
         GridLayout {
             visible: controller.hasSelectedDevice
             Layout.fillWidth: true
-            columns: page.compact ? 1 : 2
+            columns: width >= 860 ? 2 : 1
             columnSpacing: Theme.s16
             rowSpacing: Theme.s16
 
@@ -377,28 +377,38 @@ ScrollView {
                         Layout.fillWidth: true
                         spacing: 8
 
-                        RowLayout {
-                            Layout.fillWidth: true
-                            Label {
+                        Label {
                                 text: qsTr("Editor numérico por 10 zonas (0–8)")
                                 font.pixelSize: Theme.fontSmall
                                 font.weight: Font.DemiBold
                                 color: Theme.text
                                 Layout.fillWidth: true
-                            }
+                                wrapMode: Text.WordWrap
+                        }
+                        GridLayout {
+                            Layout.fillWidth: true
+                            columns: 3
+                            columnSpacing: Theme.s8
+                            rowSpacing: Theme.s8
                             SenseButton {
+                                Layout.fillWidth: true
+                                Layout.preferredWidth: 1
                                 text: qsTr("Zerar")
                                 enabled: canWrite
                                 variant: "ghost"
                                 onClicked: { pZones = [0,0,0,0,0,0,0,0,0,0]; revalidate() }
                             }
                             SenseButton {
+                                Layout.fillWidth: true
+                                Layout.preferredWidth: 1
                                 text: qsTr("Rampa")
                                 enabled: canWrite
                                 variant: "ghost"
                                 onClicked: { pZones = [0,1,2,3,4,5,6,7,8,8]; revalidate() }
                             }
                             SenseButton {
+                                Layout.fillWidth: true
+                                Layout.preferredWidth: 1
                                 text: qsTr("Tudo 4")
                                 enabled: canWrite
                                 variant: "ghost"
@@ -408,7 +418,7 @@ ScrollView {
 
                         GridLayout {
                             Layout.fillWidth: true
-                            columns: 5
+                            columns: width >= 400 ? 5 : 2
                             columnSpacing: 6
                             rowSpacing: 6
 
@@ -416,6 +426,8 @@ ScrollView {
                                 model: 10
                                 delegate: ColumnLayout {
                                     required property int index
+                                    Layout.fillWidth: true
+                                    Layout.preferredWidth: 1
                                     spacing: 2
                                     Label {
                                         text: "Z" + index
@@ -427,6 +439,8 @@ ScrollView {
                                         from: 0; to: 8
                                         value: pZones[index]
                                         enabled: canWrite
+                                        Layout.fillWidth: true
+                                        Layout.minimumWidth: 60
                                         implicitWidth: 74
                                         implicitHeight: 32
                                         Accessible.name: qsTr("Zona %1").arg(index)

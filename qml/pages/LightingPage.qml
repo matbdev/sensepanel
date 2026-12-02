@@ -232,7 +232,10 @@ ScrollView {
                                     id: swRow
                                     spacing: 6
                                     Rectangle {
-                                        width: 20; height: 20; radius: 10
+                                        Layout.preferredWidth: 20
+                                        Layout.preferredHeight: 20
+                                        Layout.alignment: Qt.AlignVCenter
+                                        radius: 10
                                         color: Qt.rgba(modelData.r / 255, modelData.g / 255, modelData.b / 255, 1)
                                         border.width: 1; border.color: Theme.border
                                     }
@@ -408,13 +411,17 @@ ScrollView {
                     Item { Layout.fillWidth: true }
                 }
 
-                Flow {
+                GridLayout {
                     Layout.fillWidth: true
-                    spacing: 8
+                    columns: width >= 760 ? 8 : 4
+                    columnSpacing: Theme.s8
+                    rowSpacing: Theme.s8
                     Repeater {
                         model: 8
                         delegate: SenseButton {
                             required property int index
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
                             text: index === 0 ? qsTr("Desligado") : String(index)
                             enabled: canWrite
                             variant: edPlayerLeds === index ? "primary" : "secondary"

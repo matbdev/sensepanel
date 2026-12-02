@@ -153,6 +153,7 @@ ApplicationWindow {
                 variant: "ghost"
                 Layout.rightMargin: 16
                 Layout.topMargin: 16
+                Layout.preferredWidth: 38
                 Accessible.name: qsTr("Fechar")
                 onClicked: appearanceDialog.close()
             }
@@ -162,7 +163,7 @@ ApplicationWindow {
             contentWidth: availableWidth
             GridLayout {
                 width: parent.width
-                columns: 5
+                columns: width >= 650 ? 5 : (width >= 460 ? 4 : 3)
                 rowSpacing: 10
                 columnSpacing: 10
                 Repeater {
@@ -173,6 +174,7 @@ ApplicationWindow {
                         readonly property bool selected: root.appController.settings.controllerSkin === modelData.key
                         objectName: "skinTile-" + modelData.key
                         Layout.fillWidth: true
+                        Layout.preferredWidth: 120
                         Layout.preferredHeight: 151
                         Layout.minimumWidth: 90
                         padding: 8
@@ -219,6 +221,8 @@ ApplicationWindow {
 
     // Navigation helper delegate
     component NavItem: Button {
+        id: navButton
+        objectName: "nav-" + route
         property string route: ""
         property string iconName: ""
         property bool isActive: root.activeRoute === route
@@ -242,7 +246,9 @@ ApplicationWindow {
         contentItem: RowLayout {
             spacing: 12
             Item { visible: !root.compactLayout; Layout.preferredWidth: 4 }
+            Item { visible: root.compactLayout; Layout.fillWidth: true }
             SenseIcon {
+                objectName: "navIcon"
                 Layout.alignment: Qt.AlignVCenter | (root.compactLayout ? Qt.AlignHCenter : Qt.AlignLeft)
                 name: iconName
                 size: 18
@@ -250,13 +256,15 @@ ApplicationWindow {
             }
             Label {
                 visible: !root.compactLayout
-                text: parent.parent.text
+                text: navButton.text
                 font.pixelSize: Theme.fontBody
                 font.weight: isActive ? Font.DemiBold : Font.Normal
                 color: isActive ? Theme.text : Theme.textMuted
                 elide: Text.ElideRight
                 Layout.fillWidth: true
+                Layout.minimumWidth: 0
             }
+            Item { visible: root.compactLayout; Layout.fillWidth: true }
         }
     }
 
@@ -387,7 +395,8 @@ ApplicationWindow {
                         id: deviceSelector
                         Layout.minimumWidth: 150
                         Layout.preferredWidth: root.compactLayout ? 210 : 270
-                        implicitHeight: 36
+                        Layout.maximumWidth: 270
+                        implicitHeight: 38
                         model: appController.deviceModel
                         textRole: "displayName"
                         valueRole: "stableId"
@@ -426,9 +435,9 @@ ApplicationWindow {
                         visible: appController.hasSelectedDevice
                         readonly property var device: appController.selectedDevice
                         readonly property string estimate: device.batteryKnown ? "~" + device.batteryPercent + "%" : "—"
-                        text: device.batteryStale ? qsTr("%1 · desatualizada").arg(estimate)
+                        text: root.compactLayout ? estimate : (device.batteryStale ? qsTr("%1 · desatualizada").arg(estimate)
                               : device.batteryStatus === "charging" ? qsTr("%1 · carregando").arg(estimate)
-                              : device.batteryStatus === "full" ? qsTr("Carga completa") : estimate
+                              : device.batteryStatus === "full" ? qsTr("Carga completa") : estimate)
                         kind: device.batteryStale ? "warning" : (device.batteryKnown ? "neutral" : "warning")
                         iconName: device.batteryStatus === "charging" ? "bolt" : "battery"
                     }
@@ -488,6 +497,7 @@ ApplicationWindow {
                     }
 
                     BusyIndicator {
+                        Layout.alignment: Qt.AlignVCenter
                         visible: appController.busy
                         running: appController.busy
                         implicitWidth: 22
@@ -498,6 +508,7 @@ ApplicationWindow {
                         text: root.compactLayout ? "" : qsTr("Atualizar")
                         iconName: "refresh"
                         variant: "secondary"
+                        objectName: "toolbarRefreshButton"
                         implicitWidth: root.compactLayout ? 38 : 112
                         ToolTip.visible: root.compactLayout && hovered
                         ToolTip.text: qsTr("Atualizar lista de controles")
@@ -507,6 +518,7 @@ ApplicationWindow {
 
                     SenseButton {
                         text: ""
+                        objectName: "toolbarThemeButton"
                         iconName: "theme"
                         variant: "ghost"
                         implicitWidth: 38

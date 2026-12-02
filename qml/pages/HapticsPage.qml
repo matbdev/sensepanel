@@ -174,10 +174,14 @@ ScrollView {
                         Layout.fillWidth: true
                     }
 
-                    Flow {
+                    GridLayout {
                         Layout.fillWidth: true
-                        spacing: Theme.s12
+                        columns: width >= 300 ? 2 : 1
+                        columnSpacing: Theme.s12
+                        rowSpacing: Theme.s8
                         SenseButton {
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
                             text: qsTr("Testar vibração")
                             variant: "secondary"
                             iconName: "haptics"
@@ -185,6 +189,8 @@ ScrollView {
                             onClicked: controller.runSafeRumbleTest()
                         }
                         SenseButton {
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
                             text: qsTr("Parar")
                             variant: "danger"
                             enabled: controller.rumbleTestActive
