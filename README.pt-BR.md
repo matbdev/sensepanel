@@ -2,10 +2,10 @@
 
 <img src="docs/images/banner.svg" alt="SensePanel — Your controller. Your way." width="100%">
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Qt 6](https://img.shields.io/badge/Qt-6-41CD52)](https://www.qt.io/)
-[![Linux](https://img.shields.io/badge/platform-Linux-303946)](https://www.kernel.org/)
-[![CI](https://github.com/matbdev/sensepanel/actions/workflows/ci.yml/badge.svg)](https://github.com/matbdev/sensepanel/actions/workflows/ci.yml)
+<a href="https://www.kernel.org/"><img src="docs/images/badges/linux.svg" alt="Linux" height="30"></a>&nbsp;
+<a href="https://www.qt.io/"><img src="docs/images/badges/qt.svg" alt="Qt 6" height="30"></a>&nbsp;
+<a href="LICENSE"><img src="docs/images/badges/mit.svg" alt="MIT License" height="30"></a>&nbsp;
+<a href="https://github.com/matbdev/sensepanel/actions/workflows/ci.yml"><img src="docs/images/badges/ci.svg" alt="CI and tests — view workflow status" height="30"></a>
 
 [**Download / Versões**](https://github.com/matbdev/sensepanel/releases/latest) · [Issues](https://github.com/matbdev/sensepanel/issues) · [Roadmap](ROADMAP.md) · [English](README.md) · **Português (Brasil)**
 
