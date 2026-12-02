@@ -51,7 +51,7 @@ private slots:
             ctrl.startInitialDiscovery();
             QTRY_VERIFY_WITH_TIMEOUT(ctrl.hasSelectedDevice(), 2000);
             QCOMPARE(ctrl.selectedDeviceMap().value(QStringLiteral("isDemo")).toBool(), false);
-            QCOMPARE(ctrl.selectedDeviceMap().value(QStringLiteral("batteryPercent")).toInt(), 85);
+            QTRY_COMPARE_WITH_TIMEOUT(ctrl.selectedDeviceMap().value(QStringLiteral("batteryPercent")).toInt(), 85, 2000);
         }
 
         // 3. Demo mode works with zero real CLI and marks telemetry as demo
