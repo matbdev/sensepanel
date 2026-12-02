@@ -1,0 +1,34 @@
+name: Bug report
+description: Report a reproducible problem
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Describe the problem and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: SensePanel version, Linux distribution and desktop
+      placeholder: "v1.1.1 / Pop!_OS / COSMIC"
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Controller, transport, firmware and dualsensectl version
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Redacted diagnostics or screenshots
+      description: Remove serial numbers, MAC addresses and other private data.
