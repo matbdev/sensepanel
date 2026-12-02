@@ -22,6 +22,25 @@ ApplicationWindow {
     property string toastText: ""
     property string toastKind: "info"
     property bool toastVisible: false
+    readonly property var controllerSkins: [
+        { key: "black", name: qsTr("Midnight Black") },
+        { key: "white", name: qsTr("Branco") },
+        { key: "chroma-green", name: qsTr("Chroma verde") },
+        { key: "galactic", name: qsTr("Galáctico") },
+        { key: "retro", name: qsTr("Cinza retrô") },
+        { key: "chroma-blue", name: qsTr("Chroma azul") },
+        { key: "starlight", name: qsTr("Azul celeste") },
+        { key: "purple", name: qsTr("Roxo galáctico") },
+        { key: "edge", name: qsTr("Edge") },
+        { key: "camo", name: qsTr("Camuflado") }
+    ]
+    readonly property string selectedSkinName: {
+        for (let i = 0; i < controllerSkins.length; ++i) {
+            if (controllerSkins[i].key === appController.settings.controllerSkin)
+                return controllerSkins[i].name
+        }
+        return controllerSkins[0].name
+    }
 
     // Synchronize Theme singleton reactively with backend preferences & portal
     Binding {
@@ -91,6 +110,111 @@ ApplicationWindow {
         confirmText: qsTr("Desligar controle")
         destructive: true
         onConfirmed: appController.powerOffSelectedBluetooth(true)
+    }
+
+    Dialog {
+        id: appearanceDialog
+        objectName: "controllerAppearanceDialog"
+        modal: true
+        focus: true
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        width: Math.min(root.width - 48, 780)
+        height: Math.min(root.height - 44, 490)
+        x: Math.round((root.width - width) / 2)
+        y: Math.round((root.height - height) / 2)
+        padding: 20
+        background: Rectangle {
+            color: Theme.surface
+            radius: Theme.radiusHero
+            border.color: Theme.border
+        }
+        header: RowLayout {
+            spacing: 12
+            Layout.fillWidth: true
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 20
+                Layout.topMargin: 16
+                spacing: 3
+                Label {
+                    text: qsTr("Aparência do controle")
+                    color: Theme.text
+                    font.pixelSize: Theme.fontPageTitle
+                    font.weight: Font.DemiBold
+                }
+                Label {
+                    text: qsTr("Escolha seu estilo")
+                    font.pixelSize: Theme.fontSmall
+                    color: Theme.textMuted
+                }
+            }
+            SenseButton {
+                text: "×"
+                variant: "ghost"
+                Layout.rightMargin: 16
+                Layout.topMargin: 16
+                Accessible.name: qsTr("Fechar")
+                onClicked: appearanceDialog.close()
+            }
+        }
+        contentItem: ScrollView {
+            clip: true
+            contentWidth: availableWidth
+            GridLayout {
+                width: parent.width
+                columns: 5
+                rowSpacing: 10
+                columnSpacing: 10
+                Repeater {
+                    model: root.controllerSkins
+                    delegate: Button {
+                        id: skinTile
+                        required property var modelData
+                        readonly property bool selected: root.appController.settings.controllerSkin === modelData.key
+                        objectName: "skinTile-" + modelData.key
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 151
+                        Layout.minimumWidth: 90
+                        padding: 8
+                        focusPolicy: Qt.StrongFocus
+                        Accessible.name: modelData.name
+                        Accessible.description: selected ? qsTr("Selecionado") : ""
+                        onClicked: root.appController.settings.controllerSkin = modelData.key
+                        background: Rectangle {
+                            radius: Theme.radiusSurface
+                            color: skinTile.selected ? Theme.accentSoft : (skinTile.hovered ? Theme.surfaceHover : Theme.surfaceRaised)
+                            border.color: skinTile.selected || skinTile.visualFocus ? Theme.accent : Theme.borderSubtle
+                            border.width: skinTile.selected || skinTile.visualFocus ? 2 : 1
+                        }
+                        contentItem: ColumnLayout {
+                            spacing: 3
+                            ControllerPreview {
+                                Layout.fillWidth: true
+                                skin: skinTile.modelData.key
+                                previewHeight: 95
+                                maxPreviewWidth: 140
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                text: skinTile.modelData.name
+                                font.pixelSize: Theme.fontSmall
+                                color: skinTile.selected ? Theme.accent : Theme.text
+                                font.weight: skinTile.selected ? Font.DemiBold : Font.Normal
+                                horizontalAlignment: Text.AlignHCenter
+                                elide: Text.ElideRight
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                text: skinTile.selected ? qsTr("Selecionado") : " "
+                                font.pixelSize: 10
+                                color: Theme.accent
+                                horizontalAlignment: Text.AlignHCenter
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     // Navigation helper delegate
@@ -314,6 +438,58 @@ ApplicationWindow {
 
                     Item { Layout.fillWidth: true }
 
+                    Button {
+                        id: appearanceButton
+                        objectName: "globalAppearanceButton"
+                        Layout.preferredWidth: root.compactLayout ? 112 : 166
+                        Layout.preferredHeight: 48
+                        padding: 4
+                        focusPolicy: Qt.StrongFocus
+                        Accessible.name: qsTr("Alterar aparência do controle")
+                        ToolTip.visible: hovered
+                        ToolTip.text: qsTr("Alterar aparência do controle")
+                        onClicked: appearanceDialog.open()
+                        background: Rectangle {
+                            radius: Theme.radiusSurface
+                            color: appearanceButton.hovered ? Theme.surfaceHover : Theme.surface
+                            border.color: appearanceButton.visualFocus ? Theme.focusRing : Theme.borderSubtle
+                            border.width: appearanceButton.visualFocus ? 2 : 1
+                        }
+                        contentItem: RowLayout {
+                            spacing: 4
+                            ControllerPreview {
+                                objectName: "globalControllerPreview"
+                                Layout.preferredWidth: 62
+                                Layout.maximumWidth: 62
+                                Layout.fillHeight: true
+                                previewHeight: 39
+                                maxPreviewWidth: 60
+                                skin: root.appController.settings.controllerSkin
+                                lightbarEnabled: !!root.appController.desiredLighting.enabled
+                                red: (root.appController.desiredLighting.red !== undefined ? root.appController.desiredLighting.red : 0)
+                                green: (root.appController.desiredLighting.green !== undefined ? root.appController.desiredLighting.green : 112)
+                                blue: (root.appController.desiredLighting.blue !== undefined ? root.appController.desiredLighting.blue : 255)
+                                brightness: (root.appController.desiredLighting.brightness !== undefined ? root.appController.desiredLighting.brightness : 220)
+                                playerLedBits: root.appController.playerLedBitmask((root.appController.desiredLighting.playerLeds !== undefined ? root.appController.desiredLighting.playerLeds : 0))
+                                playerLedBrightness: (root.appController.desiredLighting.ledBrightness !== undefined ? root.appController.desiredLighting.ledBrightness : 0)
+                            }
+                            Label {
+                                visible: !root.compactLayout
+                                Layout.fillWidth: true
+                                text: root.selectedSkinName
+                                color: Theme.text
+                                font.pixelSize: Theme.fontSmall
+                                font.weight: Font.Medium
+                                elide: Text.ElideRight
+                            }
+                            Label {
+                                text: "⌄"
+                                color: Theme.textMuted
+                                font.pixelSize: 15
+                            }
+                        }
+                    }
+
                     BusyIndicator {
                         visible: appController.busy
                         running: appController.busy
@@ -413,6 +589,7 @@ ApplicationWindow {
                 PreferencesPage {
                     controller: root.appController
                     compact: root.compactLayout
+                    onOpenAppearance: appearanceDialog.open()
                 }
             }
         }
