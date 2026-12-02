@@ -69,12 +69,60 @@ void AppSettings::setPollingIntervalSec(int sec) {
 }
 
 void AppSettings::setLowBatteryThreshold(int threshold) {
-    const int norm = (threshold <= 15) ? 15 : 25;
-    if (m_lowBatteryThreshold != norm) {
-        m_lowBatteryThreshold = norm;
+    if (lowBatteryLevels().contains(threshold) && m_lowBatteryThreshold != threshold) {
+        m_lowBatteryThreshold = threshold;
         save();
         emit lowBatteryThresholdChanged();
     }
+}
+
+void AppSettings::setChargeThreshold(int threshold) {
+    if (!chargeLevels().contains(threshold) || m_chargeThreshold == threshold) return;
+    m_chargeThreshold = threshold;
+    save();
+    emit chargeThresholdChanged();
+}
+
+void AppSettings::setChargeAlertsEnabled(bool enabled) {
+    if (m_chargeAlertsEnabled == enabled) return;
+    m_chargeAlertsEnabled = enabled;
+    save();
+    emit chargeAlertsEnabledChanged();
+}
+
+AppSettings::BatteryAlert AppSettings::observeBattery(const DeviceSnapshot& device, const BatteryReading& reading) {
+    if (device.isDemo || !device.connected || device.ambiguousSerial || !device.key.hasTargetableSerial()
+        || reading.stale || !reading.isKnownEstimate()) return BatteryAlert::None;
+
+    const QString serial = device.key.normalizedSerial();
+    const int percent = *reading.percent;
+    const auto previous = m_batteryCycles.value(serial).toObject();
+    auto cycle = previous;
+    const QString low = QStringLiteral("lowThreshold");
+    const QString charged = QStringLiteral("charged");
+
+    BatteryAlert alert = BatteryAlert::None;
+    if (reading.status == BatteryStatus::Discharging) {
+        if (percent < m_chargeThreshold) cycle.remove(charged);
+        // Use the threshold that fired so editing a preference cannot rearm at rest.
+        if (cycle.contains(low) && percent >= cycle.value(low).toInt() + 10) cycle.remove(low);
+        if (!cycle.contains(low) && m_notificationsEnabled && percent <= m_lowBatteryThreshold) {
+            cycle.insert(low, m_lowBatteryThreshold);
+            alert = BatteryAlert::Low;
+        }
+    } else {
+        cycle.remove(low);
+        if (!cycle.contains(charged) && m_chargeAlertsEnabled && percent >= m_chargeThreshold) {
+            cycle.insert(charged, true);
+            alert = BatteryAlert::Charged;
+        }
+    }
+    if (cycle != previous) {
+        if (cycle.isEmpty()) m_batteryCycles.remove(serial);
+        else m_batteryCycles.insert(serial, cycle);
+        save();
+    }
+    return alert;
 }
 
 void AppSettings::setNotificationsEnabled(bool enabled) {
@@ -155,7 +203,11 @@ bool AppSettings::load() {
         m_pollingIntervalSec = poll;
     }
     const int lowBat = obj.value(QStringLiteral("lowBatteryThreshold")).toInt(25);
-    m_lowBatteryThreshold = (lowBat <= 15) ? 15 : 25;
+    m_lowBatteryThreshold = lowBatteryLevels().contains(lowBat) ? lowBat : 25;
+    const int charge = obj.value(QStringLiteral("chargeThreshold")).toInt(85);
+    m_chargeThreshold = chargeLevels().contains(charge) ? charge : 85;
+    m_chargeAlertsEnabled = obj.value(QStringLiteral("chargeAlertsEnabled")).toBool();
+    m_batteryCycles = obj.value(QStringLiteral("batteryCycles")).toObject();
     m_notificationsEnabled = obj.value(QStringLiteral("notificationsEnabled")).toBool(false);
     m_minimizeToTray = obj.value(QStringLiteral("minimizeToTray")).toBool(false);
     m_autostartEnabled = obj.value(QStringLiteral("autostartEnabled")).toBool(false);
@@ -181,6 +233,9 @@ bool AppSettings::save() const {
     obj.insert(QStringLiteral("language"), m_language);
     obj.insert(QStringLiteral("pollingIntervalSec"), m_pollingIntervalSec);
     obj.insert(QStringLiteral("lowBatteryThreshold"), m_lowBatteryThreshold);
+    obj.insert(QStringLiteral("chargeThreshold"), m_chargeThreshold);
+    obj.insert(QStringLiteral("chargeAlertsEnabled"), m_chargeAlertsEnabled);
+    obj.insert(QStringLiteral("batteryCycles"), m_batteryCycles);
     obj.insert(QStringLiteral("notificationsEnabled"), m_notificationsEnabled);
     obj.insert(QStringLiteral("minimizeToTray"), m_minimizeToTray);
     obj.insert(QStringLiteral("autostartEnabled"), m_autostartEnabled);

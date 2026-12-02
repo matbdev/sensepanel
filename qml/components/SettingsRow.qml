@@ -13,13 +13,15 @@ ColumnLayout {
     spacing: 4
     Layout.fillWidth: true
 
-    RowLayout {
+    GridLayout {
         Layout.fillWidth: true
-        spacing: Theme.s16
+        columns: width - slotContainer.implicitWidth >= 190 ? 2 : 1
+        columnSpacing: Theme.s16
+        rowSpacing: Theme.s8
 
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 2
+            spacing: Theme.s4
 
             Label {
                 text: root.label

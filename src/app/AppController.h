@@ -274,7 +274,8 @@ private:
 
     void resolveAndProbeRealCli();
     void schedulePolling();
-    void pollSelectedBattery();
+    void pollBatteries();
+    void pollBattery(const DeviceSnapshot& device);
     void fetchFirmwareIfNeeded(const DeviceSnapshot& snap);
     void checkAutoApplyForDevice(const DeviceSnapshot& snap);
     void appendLog(const QString& entry);
@@ -291,7 +292,6 @@ private:
     AutostartManager m_autostart;
     SystemThemeDetector m_themeDetector;
     TrayController m_tray;
-    LowBatteryNotifier m_lowBatNotifier;
     UdevMonitor* m_udev = nullptr;
 
     QProcessRunner* m_realRunner = nullptr;

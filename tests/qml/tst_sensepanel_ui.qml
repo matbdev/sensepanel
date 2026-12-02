@@ -34,8 +34,11 @@ Item {
             compare(testAppController.settings.controllerSkin, "black")
             tryVerify(function() { return globalPreview.artworkReady }, 3000)
             wait(80)
-            const blackArtwork = grabImage(globalPreview)
-            verify(blackArtwork.width > 0 && blackArtwork.height > 0)
+            // Qt Quick Test captures window coordinates. Sample the preview's actual
+            // rectangle in that window instead of its offset inside the toolbar button.
+            const blackArtwork = grabImage(win.contentItem)
+            const previewOrigin = globalPreview.mapToItem(win.contentItem, 0, 0)
+            verify(globalPreview.width > 0 && globalPreview.height > 0)
             const skins = ["black","white","chroma-green","galactic","retro","chroma-blue","starlight","purple","edge","camo"]
             for (let i = 0; i < skins.length; ++i) {
                 testAppController.settings.controllerSkin = skins[i]
@@ -43,8 +46,16 @@ Item {
                 tryVerify(function() { return globalPreview.artworkReady }, 3000)
                 if (skins[i] === "white") {
                     wait(80)
-                    const whiteArtwork = grabImage(globalPreview)
-                    verify(!blackArtwork.equals(whiteArtwork), "Black and white artwork must render differently")
+                    const whiteArtwork = grabImage(win.contentItem)
+                    let changedPixels = 0
+                    for (let y = 0; y < globalPreview.height; ++y) {
+                        for (let x = 0; x < globalPreview.width; ++x) {
+                            const px = Math.floor(previewOrigin.x + x)
+                            const py = Math.floor(previewOrigin.y + y)
+                            if (!Qt.colorEqual(blackArtwork.pixel(px, py), whiteArtwork.pixel(px, py))) ++changedPixels
+                        }
+                    }
+                    verify(changedPixels > 50, "Black and white controller artwork must differ inside the preview")
                 }
             }
             testAppController.settings.controllerSkin = "black"
@@ -58,6 +69,23 @@ Item {
                 verify(globalPreview.visible)
                 verify(globalPreview.artworkReady)
             }
+
+            win.activeRoute = "preferences"
+            const low = findChild(win.contentItem, "lowBatteryAlert")
+            const upper = findChild(win.contentItem, "upperBatteryAlert")
+            const cutoff = findChild(win.contentItem, "chargeCutoff")
+            verify(low && upper && cutoff)
+            verify(!cutoff.enabled && !cutoff.checked)
+            const upperSlider = findChild(upper, "thresholdSlider")
+            verify(!upperSlider.enabled)
+            upper.enabledEdited(true)
+            tryCompare(upperSlider, "enabled", true)
+            win.requestActivate()
+            upperSlider.forceActiveFocus()
+            keyClick(Qt.Key_Right)
+            tryCompare(testAppController.settings, "chargeThreshold", 95)
+            verify(!low.alertEnabled)
+            upper.enabledEdited(false)
 
             // Explicit edits send automatically; consecutive slider edits coalesce.
             win.activeRoute = "audio"

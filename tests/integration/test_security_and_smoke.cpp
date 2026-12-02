@@ -3,6 +3,7 @@
 
 #include <QDirIterator>
 #include <QFile>
+#include <QJsonDocument>
 #include <QProcess>
 #include <QTemporaryDir>
 #include <QScopeGuard>
@@ -73,6 +74,28 @@ private slots:
             QVERIFY(!report.contains(QStringLiteral("00:11:22:33:44:55")));
             QVERIFY(!report.contains(QStringLiteral("66:77:88:99:AA:BB")));
         }
+    }
+
+    void testChargeMonitoringPollsBothTargets() {
+        QTemporaryDir dir;
+        const XdgPaths paths(dir.path());
+        AppSettings(paths).setChargeAlertsEnabled(true);
+        qputenv("FAKE_CLI_MODE", "charging");
+        const auto cleanup = qScopeGuard([] { qunsetenv("FAKE_CLI_MODE"); });
+        AppController::Options opts;
+        opts.enableTray = false;
+        opts.enablePlatformDaemons = false;
+        opts.storageOverrideDir = dir.path();
+        opts.explicitCliOverride = QStringLiteral(SENSEPANEL_FAKE_CLI_PATH);
+        AppController ctrl(opts);
+        ctrl.startInitialDiscovery();
+
+        auto notifiedDevices = [&] {
+            QFile file(paths.settingsFile());
+            if (!file.open(QIODevice::ReadOnly)) return 0;
+            return int(QJsonDocument::fromJson(file.readAll()).object().value("batteryCycles").toObject().size());
+        };
+        QTRY_COMPARE_WITH_TIMEOUT(notifiedDevices(), 2, 4000);
     }
 
     void testLiveLightingSendsAllCommandsAndKeepsPartialFailure() {

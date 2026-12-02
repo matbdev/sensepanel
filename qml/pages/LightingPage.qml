@@ -117,7 +117,7 @@ ScrollView {
         GridLayout {
             visible: controller.hasSelectedDevice
             Layout.fillWidth: true
-            columns: page.compact ? 1 : 2
+            columns: width >= 720 ? 2 : 1
             columnSpacing: Theme.s16
             rowSpacing: Theme.s16
 

@@ -19,6 +19,11 @@
     <message><source>Modo Demo</source><translation>Demo Mode</translation></message>
     <message><source>Desligar controle Bluetooth?</source><translation>Power off Bluetooth controller?</translation></message>
     <message><source>Desligar controle</source><translation>Power off controller</translation></message>
+    <message><source>Ajustes do controle</source><translation>Controller settings</translation></message>
+    <message><source>Ferramentas</source><translation>Tools</translation></message>
+    <message><source>%1 · desatualizada</source><translation>%1 · stale</translation></message>
+    <message><source>%1 · carregando</source><translation>%1 · charging</translation></message>
+    <message><source>Carga completa</source><translation>Fully charged</translation></message>
 </context>
 <context>
     <name>OverviewPage</name>
@@ -35,6 +40,11 @@
     <message><source>Acessível</source><translation>Accessible</translation></message>
     <message><source>Somente leitura</source><translation>Read-only</translation></message>
     <message><source>Sair do Demo</source><translation>Exit Demo</translation></message>
+    <message><source>Atualizar detalhes</source><translation>Refresh details</translation></message>
+    <message><source>Hardware</source><translation>Hardware</translation></message>
+    <message><source>Firmware</source><translation>Firmware</translation></message>
+    <message><source>Versão da atualização</source><translation>Update version</translation></message>
+    <message><source>Data da compilação</source><translation>Build date</translation></message>
 </context>
 <context>
     <name>LightingPage</name>
@@ -64,6 +74,11 @@
     <message><source>Áudio</source><translation>Audio</translation></message>
     <message><source>Microfone integrado</source><translation>Built-in microphone</translation></message>
     <message><source>Saída de áudio</source><translation>Audio output</translation></message>
+    <message><source>Liga ou desliga a captação de voz.</source><translation>Switch voice input on or off.</translation></message>
+    <message><source>A luz do botão pode ser ajustada separadamente.</source><translation>The button light can be adjusted separately.</translation></message>
+    <message><source>Conversa</source><translation>Chat</translation></message>
+    <message><source>Reconhecimento</source><translation>Speech recognition</translation></message>
+    <message><source>Ambos</source><translation>Both</translation></message>
 </context>
 <context>
     <name>HapticsPage</name>
@@ -103,6 +118,18 @@
     <message><source>Idioma</source><translation>Language</translation></message>
     <message><source>Movimento reduzido</source><translation>Reduced motion</translation></message>
     <message><source>Alto contraste</source><translation>High contrast</translation></message>
+    <message><source>Alertas de bateria, aparência e comportamento do aplicativo.</source><translation>Battery alerts, appearance and app behavior.</translation></message>
+    <message><source>Bateria</source><translation>Battery</translation></message>
+    <message><source>Os alertas usam a carga estimada de cada controle conectado.</source><translation>Alerts use the estimated charge of each connected controller.</translation></message>
+    <message><source>Bateria baixa</source><translation>Low battery</translation></message>
+    <message><source>Avisar ao cair para</source><translation>Notify when down to</translation></message>
+    <message><source>Limite de carga</source><translation>Charge threshold</translation></message>
+    <message><source>Avisar ao carregar até</source><translation>Notify when charged to</translation></message>
+    <message><source>Interromper carregamento</source><translation>Stop charging</translation></message>
+    <message><source>Indisponível com o dualsensectl. Ao receber o alerta, desconecte o cabo para parar a carga.</source><translation>Unavailable with dualsensectl. Unplug the cable when notified to stop charging.</translation></message>
+    <message><source>Intervalo de leitura de bateria</source><translation>Battery polling interval</translation></message>
+    <message><source>Em caso de falha, o intervalo pode chegar a 30 s.</source><translation>After a failed read, the interval can increase to 30 s.</translation></message>
+    <message><source>Integração com o sistema</source><translation>Desktop integration</translation></message>
 </context>
 <context>
     <name>BatteryIndicator</name>
@@ -124,5 +151,12 @@
     <name>ConfirmationDialog</name>
     <message><source>Confirmar</source><translation>Confirm</translation></message>
     <message><source>Cancelar</source><translation>Cancel</translation></message>
+</context>
+<context>
+    <name>sensepanel::AppController</name>
+    <message><source>Bateria baixa</source><translation>Low battery</translation></message>
+    <message><source>Limite de carga atingido</source><translation>Charge threshold reached</translation></message>
+    <message><source>%1 está com aproximadamente %2% de bateria.</source><translation>%1 is at approximately %2% battery.</translation></message>
+    <message><source>%1 está com aproximadamente %2% de bateria. Você já pode desconectar o cabo.</source><translation>%1 is at approximately %2% battery. You can unplug the cable.</translation></message>
 </context>
 </TS>

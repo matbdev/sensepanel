@@ -241,7 +241,7 @@ ApplicationWindow {
 
         contentItem: RowLayout {
             spacing: 12
-            Item { Layout.preferredWidth: root.compactLayout ? 0 : 4 }
+            Item { visible: !root.compactLayout; Layout.preferredWidth: 4 }
             SenseIcon {
                 Layout.alignment: Qt.AlignVCenter | (root.compactLayout ? Qt.AlignHCenter : Qt.AlignLeft)
                 name: iconName
@@ -258,6 +258,15 @@ ApplicationWindow {
                 Layout.fillWidth: true
             }
         }
+    }
+
+    component NavGroup: Label {
+        visible: !root.compactLayout && root.height >= 680
+        Layout.leftMargin: Theme.s12
+        Layout.topMargin: Theme.s8
+        font.pixelSize: Theme.fontSmall
+        font.weight: Font.DemiBold
+        color: Theme.textMuted
     }
 
     RowLayout {
@@ -314,10 +323,12 @@ ApplicationWindow {
                 }
 
                 NavItem { route: "overview"; iconName: "overview"; text: qsTr("Visão geral") }
+                NavGroup { text: qsTr("Ajustes do controle") }
                 NavItem { route: "lighting"; iconName: "lighting"; text: qsTr("Iluminação") }
                 NavItem { route: "triggers"; iconName: "triggers"; text: qsTr("Gatilhos") }
                 NavItem { route: "audio"; iconName: "audio"; text: qsTr("Áudio") }
                 NavItem { route: "haptics"; iconName: "haptics"; text: qsTr("Hápticos") }
+                NavGroup { text: qsTr("Ferramentas") }
                 NavItem { route: "input"; iconName: "input"; text: qsTr("Teste de entrada") }
                 NavItem { route: "profiles"; iconName: "profiles"; text: qsTr("Perfis") }
 
@@ -354,8 +365,8 @@ ApplicationWindow {
             Rectangle {
                 id: topBar
                 Layout.fillWidth: true
-                Layout.preferredHeight: 60
-                color: Theme.canvas
+                Layout.preferredHeight: 64
+                color: Theme.surface
 
                 RowLayout {
                     anchors.fill: parent
@@ -372,11 +383,15 @@ ApplicationWindow {
                     }
 
                     // Active target device selector
-                    ComboBox {
+                    SenseComboBox {
                         id: deviceSelector
-                        Layout.preferredWidth: root.compactLayout ? 230 : 300
+                        Layout.minimumWidth: 150
+                        Layout.preferredWidth: root.compactLayout ? 210 : 270
                         implicitHeight: 36
                         model: appController.deviceModel
+                        textRole: "displayName"
+                        valueRole: "stableId"
+                        onActivated: index => appController.selectDevice(valueAt(index))
                         enabled: appController.deviceModel.count > 0
                         Accessible.name: qsTr("Selecionar controle alvo")
 
@@ -400,40 +415,22 @@ ApplicationWindow {
                                 color: Theme.text
                                 elide: Text.ElideRight
                             }
-                            onClicked: {
-                                appController.selectDevice(stableId)
-                                deviceSelector.popup.close()
+                            background: Rectangle {
+                                color: parent.highlighted || parent.hovered ? Theme.accentSoft : "transparent"
                             }
-                        }
-
-                        contentItem: Label {
-                            leftPadding: 10
-                            rightPadding: 28
-                            text: deviceSelector.displayText
-                            font.pixelSize: Theme.fontSmall + 1
-                            font.weight: Font.Medium
-                            color: deviceSelector.enabled ? Theme.text : Theme.textMuted
-                            verticalAlignment: Text.AlignVCenter
-                            elide: Text.ElideRight
-                        }
-
-                        background: Rectangle {
-                            radius: Theme.radiusControl
-                            color: Theme.surface
-                            border.width: deviceSelector.visualFocus ? Theme.focusWidth : 1
-                            border.color: deviceSelector.visualFocus ? Theme.focusRing : Theme.border
                         }
                     }
 
                     // Live battery & status pill in top bar
                     StatusChip {
                         visible: appController.hasSelectedDevice
-                        text: appController.selectedDevice.batteryKnown
-                              ? ("~" + appController.selectedDevice.batteryPercent + "% · " + appController.selectedDevice.transport)
-                              : ("— · " + (appController.selectedDevice.transport || ""))
-                        kind: appController.selectedDevice.batteryStale ? "warning"
-                              : (appController.selectedDevice.canWrite ? "success" : "warning")
-                        iconName: appController.selectedDevice.isBluetooth ? "bluetooth" : "usb"
+                        readonly property var device: appController.selectedDevice
+                        readonly property string estimate: device.batteryKnown ? "~" + device.batteryPercent + "%" : "—"
+                        text: device.batteryStale ? qsTr("%1 · desatualizada").arg(estimate)
+                              : device.batteryStatus === "charging" ? qsTr("%1 · carregando").arg(estimate)
+                              : device.batteryStatus === "full" ? qsTr("Carga completa") : estimate
+                        kind: device.batteryStale ? "warning" : (device.batteryKnown ? "neutral" : "warning")
+                        iconName: device.batteryStatus === "charging" ? "bolt" : "battery"
                     }
 
                     Item { Layout.fillWidth: true }
@@ -441,7 +438,7 @@ ApplicationWindow {
                     Button {
                         id: appearanceButton
                         objectName: "globalAppearanceButton"
-                        Layout.preferredWidth: root.compactLayout ? 112 : 166
+                        Layout.preferredWidth: root.compactLayout ? 96 : 184
                         Layout.preferredHeight: 48
                         padding: 4
                         focusPolicy: Qt.StrongFocus

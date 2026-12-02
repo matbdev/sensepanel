@@ -9,17 +9,6 @@
 
 namespace sensepanel {
 
-class LowBatteryNotifier {
-public:
-    // Returns true ONLY on the crossing below threshold; rearms when charging or >= threshold + 10
-    bool evaluate(const BatteryReading& reading, int thresholdPercent, bool demoMode);
-    void reset();
-    bool isArmed() const { return m_armed; }
-
-private:
-    bool m_armed = true;
-};
-
 class TrayController : public QObject {
     Q_OBJECT
     Q_PROPERTY(bool available READ isAvailable NOTIFY availabilityChanged)
@@ -31,7 +20,7 @@ public:
     bool isAvailable() const { return m_available; }
     void initialize(bool allowTray);
     void updateDevices(const QVector<DeviceSnapshot>& devices, const std::optional<DeviceSnapshot>& selected);
-    void showLowBatteryNotification(const QString& title, const QString& body);
+    void showBatteryNotification(const QString& title, const QString& body);
 
 signals:
     void availabilityChanged();

@@ -7,6 +7,7 @@ Switch {
     implicitWidth: 46
     implicitHeight: 26
     focusPolicy: Qt.StrongFocus
+    opacity: enabled ? 1 : 0.5
 
     indicator: Rectangle {
         implicitWidth: 46

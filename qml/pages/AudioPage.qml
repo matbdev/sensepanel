@@ -79,14 +79,6 @@ ScrollView {
         }
 
         InlineNotice {
-            visible: controller.hasSelectedDevice && controller.selectedDevice.isBluetooth
-            Layout.fillWidth: true
-            kind: "info"
-            title: qsTr("Áudio via USB")
-            message: qsTr("A saída de som geralmente requer USB. Alterar o modo do microfone pode afetar a rota de saída.")
-        }
-
-        InlineNotice {
             visible: !!audio.lastError
             Layout.fillWidth: true
             kind: "error"
@@ -126,7 +118,7 @@ ScrollView {
 
                     SettingsRow {
                         label: qsTr("Microfone")
-                        helpText: qsTr("Controla o mute de hardware; o LED do botão é independente.")
+                        helpText: qsTr("Liga ou desliga a captação de voz.")
                         SenseSwitch {
                             checked: edMicEnabled
                             enabled: canWrite
@@ -140,7 +132,7 @@ ScrollView {
 
                     SettingsRow {
                         label: qsTr("Indicador do microfone")
-                        helpText: qsTr("Estado visual independente do mute real do microfone.")
+                        helpText: qsTr("A luz do botão pode ser ajustada separadamente.")
                         RowLayout {
                             spacing: 6
                             Repeater {
@@ -165,19 +157,22 @@ ScrollView {
 
                     SettingsRow {
                         label: qsTr("Modo de captação")
-                        helpText: qsTr("")
                         RowLayout {
                             spacing: 6
                             Repeater {
-                                model: ["chat", "asr", "both"]
+                                model: [
+                                    { id: "chat", label: qsTr("Conversa") },
+                                    { id: "asr", label: qsTr("Reconhecimento") },
+                                    { id: "both", label: qsTr("Ambos") }
+                                ]
                                 delegate: SenseButton {
-                                    required property string modelData
-                                    text: modelData
-                                    variant: edMicMode === modelData ? "primary" : "secondary"
+                                    required property var modelData
+                                    text: modelData.label
+                                    variant: edMicMode === modelData.id ? "primary" : "secondary"
                                     enabled: canWrite
                                     onClicked: {
-                                        edMicMode = modelData
-                                        controller.applyMicMode(modelData)
+                                        edMicMode = modelData.id
+                                        controller.applyMicMode(modelData.id)
                                     }
                                 }
                             }
@@ -266,6 +261,14 @@ ScrollView {
                         from: 0; to: 255; value: edOutputVolume
                         controlEnabled: canWrite
                         onValueEdited: function(v) { edOutputVolume = v; outputEdit.schedule(function() { controller.applyOutputVolume(v) }) }
+                    }
+
+                    InlineNotice {
+                        visible: controller.hasSelectedDevice && controller.selectedDevice.isBluetooth
+                        Layout.fillWidth: true
+                        kind: "info"
+                        title: qsTr("Áudio via USB")
+                        message: qsTr("A saída de som geralmente requer USB. Alterar o modo do microfone pode afetar a rota de saída.")
                     }
 
                 }
